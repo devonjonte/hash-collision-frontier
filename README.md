@@ -42,3 +42,12 @@ Every file is organized by target — zero historical stepping stones, zero dupl
 ## Requirements
 - **Lean proofs:** Lean `4.34.1` (zero external packages / zero `mathlib`).
 - **Tools:** Python `3.10+` (stdlib only); `kissat` or `cadical` (and optionally `drat-trim`) for SAT/UNSAT certification; `cc -O3 -fopenmp` for `tools/sha3_sweeper.c`.
+
+---
+
+## Contributed Extensions: `s = 9` / All-Channel `G` Qualifications & Open `Q2b` `R = 39` Dataset
+
+| Path | What it provides |
+|---|---|
+| [`proofs/Sha2DoubleClaw.lean`](proofs/Sha2DoubleClaw.lean) | **+5 checked theorems (`11` total in module, `0 sorry`, `0 native_decide`):** explicit `GF(2)` `σ_1` inverse (`sha256_s1_left_inv`), exact `s = 9` `W_16` cancellation (`sha256_s9_w16_exact_cancel`), non-degenerate `s = 9` free-word freedom (`sha2_s9_double_claw_free_words`), and universal all-width/all-rotation/all-channel Round-0 BLAKE3 `G` cancellation with zero carry-free precondition (`blakeG_all_channel_d_cancel` / `blake3_G_all_channel_d_cancel`) |
+| [`docs/Q2B_R39_OPEN_PROBLEM.md`](docs/Q2B_R39_OPEN_PROBLEM.md) + [`datasets/q2b_r39_and_dead_ends.json`](datasets/q2b_r39_and_dead_ends.json) | **Open `Q2b` (`R = 39`, `k ∈ {3, 4, 5}`) SHA-256 giveaway & non-sensitive dead-end bounds:** exact `W_12/W_16/W_17` `GF(2)` subspaces, 72-state `EQ 11`-First automaton, 2 concrete `Steps 0..18` `GOLD` witnesses, exact `k = 5 mpp_p32` `w12free` stuck point, plus `BLAKE3-r2/r3` odd-`delta`/2-block & `SHA3-r6` multi-target `dA4'` dead ends |

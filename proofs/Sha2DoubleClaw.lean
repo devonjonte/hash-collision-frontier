@@ -1,6 +1,5 @@
 /-
-  ZERO-`sorry`, ZERO-`native_decide` LEAN 4 FORMALIZATION (3/5 theorems zero-`Classical.choice`;
-  `ch_neutral_third_arg_mod_sub` & `sha2_double_claw_e567_neutral_absorb` use stdlib `BitVec` `[propext, Classical.choice, Quot.sound]`):
+  ZERO-`sorry`, ZERO-`native_decide` LEAN 4 FORMALIZATION (11 `#print axioms` headline theorems):
     1. Universal All-Width Disjoint-Support `Ch` Neutral-Bit Modular Invariance (`ch_neutral_third_arg_mod_sub`):
        For ANY bit-width `w`, if `(z' ^^^ z) &&& (xL ^^^ xR) = 0#w`, then
          `Ch(xL, y, z') - Ch(xL, y, z) = Ch(xR, y, z') - Ch(xR, y, z)` (exact mod `2^w`, ZERO borrow leak!).
@@ -18,6 +17,19 @@
        If `state 32 = state' 32` (zero state difference across `W[17..31] = W'[17..31]`) and `W 32 != W' 32`,
        then `state 40 != state' 40` (closing a local collision in the 8 remaining tail steps `32..39` is impossible
        because `40 - 32 = 8 < L_min = 9`).
+    5. All-Width Double-Claw `dW[16]` & `dW[17]` Modular-Difference Invariance (`sha2_double_claw_preserves_dw16_dw17`):
+       Under `doubleClawFullW`, BOTH expanded modular differences `W_L[16] - W_R[16]` and `W_L[17] - W_R[17]`
+       stay `100%` invariant across all neutral perturbations (filtering begins at `W[18]`).
+    6. Exact `s = 9` `W_16` Cancellation Theorem (`sha256_s9_w16_exact_cancel` & `sha256_s1_left_inv`):
+       At `s = 9` (`W[0..8] = W'[0..8]`), step `14` lies inside the active window (`14 >= 9`), so for ANY `w14 ≠ w14'`,
+       setting `w9' = w9 + σ_1(w14) - σ_1(w14')` forces `w9 ≠ w9'` (by `σ_1` injectivity) AND `W_16 = W'_16` with prob 1!
+    7. Exact `s = 9` Non-Degenerate Free-Word Freedom Corollary (`sha2_s9_double_claw_free_words`):
+       `(a0, e5', e6', e7')` maps injectively to `(state_1.a, state_9.h, state_9.g, state_9.f)` while
+       preserving `W[0..8] = W'[0..8]`, all `W_L[t] - W_R[t]`, and all states from Step 12 onward.
+    8. Universal All-Channel Round-0 BLAKE3 `G` Cancellation (`blakeG_all_channel_d_cancel`, `blake3_G_all_channel_d_cancel`):
+       Strictly generalizes `Blake3.blake3_difflen_general_1r_symbolic_family` to arbitrary bit-width `w`, arbitrary
+       rotations `(r1, r2, r3, r4)`, and arbitrary `(d, d')` with ZERO carry-free precondition, covering ALL 4
+       Round-0 columns (`K0/v[12]`, `K1/v[13]`, `K2/v[14]`, `K3/v[15]`) whenever `d ≠ d'`.
 -/
 
 namespace Sha2DoubleClaw
@@ -605,11 +617,334 @@ theorem sha2_double_claw_preserves_dw16_dw17 {w : Nat}
   · simp only [sha2Expand1]
     rw [h1, h2, h15L, h15R, bv_sub_cancel_common_pair, h10]
 
+-- ============================================================================
+-- PART 6: EXACT `s = 9` `W_16` CANCELLATION (QUALIFIES `HurdleProofs.lean` 1.3)
+-- ============================================================================
+
+abbrev W32 := BitVec 32
+
+def sha256_s0 (x : W32) : W32 :=
+  BitVec.rotateRight x 7 ^^^ BitVec.rotateRight x 18 ^^^ (x >>> 3)
+
+def sha256_s1 (x : W32) : W32 :=
+  BitVec.rotateRight x 17 ^^^ BitVec.rotateRight x 19 ^^^ (x >>> 10)
+
+def sha256_expand_step (w_m2 w_m7 w_m15 w_m16 : W32) : W32 :=
+  sha256_s1 w_m2 + w_m7 + sha256_s0 w_m15 + w_m16
+
+private def iterS1 : Nat → W32 → W32
+  | 0, x => x
+  | n + 1, x => sha256_s1 (iterS1 n x)
+
+/-- Exact 7-term GF(2) inverse polynomial of SHA-256 `σ_1`:
+    `σ_1^{-1}(y) = σ_1^3(y) ⊕ σ_1^5(y) ⊕ σ_1^9(y) ⊕ σ_1^{11}(y) ⊕ σ_1^{19}(y) ⊕ σ_1^{25}(y) ⊕ σ_1^{31}(y)`. -/
+def sha256_s1_inv (y : W32) : W32 :=
+  iterS1 3 y ^^^ iterS1 5 y ^^^ iterS1 9 y ^^^ iterS1 11 y ^^^
+  iterS1 19 y ^^^ iterS1 25 y ^^^ iterS1 31 y
+
+private theorem rotr32_xor (x y : W32) (n : Nat) :
+    BitVec.rotateRight (x ^^^ y) n = BitVec.rotateRight x n ^^^ BitVec.rotateRight y n := by
+  ext i hi
+  simp only [BitVec.getElem_rotateRight, BitVec.getElem_xor]
+  split <;> rfl
+
+private theorem ushr10_xor (x y : W32) : (x ^^^ y) >>> 10 = (x >>> 10) ^^^ (y >>> 10) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_ushiftRight, BitVec.getLsbD_xor]
+
+private theorem xor_interchange32 (a b c d : W32) :
+    (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
+  ext i hi
+  simp only [BitVec.getElem_xor]
+  cases a[i] <;> cases b[i] <;> cases c[i] <;> cases d[i] <;> rfl
+
+private theorem sha256_s1_xor (x y : W32) :
+    sha256_s1 (x ^^^ y) = sha256_s1 x ^^^ sha256_s1 y := by
+  unfold sha256_s1
+  rw [rotr32_xor, rotr32_xor, ushr10_xor]
+  rw [xor_interchange32 (BitVec.rotateRight x 17) (BitVec.rotateRight y 17)
+      (BitVec.rotateRight x 19) (BitVec.rotateRight y 19)]
+  rw [xor_interchange32 (BitVec.rotateRight x 17 ^^^ BitVec.rotateRight x 19)
+      (BitVec.rotateRight y 17 ^^^ BitVec.rotateRight y 19) (x >>> 10) (y >>> 10)]
+
+private theorem iterS1_xor (n : Nat) (x y : W32) :
+    iterS1 n (x ^^^ y) = iterS1 n x ^^^ iterS1 n y := by
+  induction n with
+  | zero => rfl
+  | succ k ih => simp only [iterS1, ih, sha256_s1_xor]
+
+private theorem sha256_s1_inv_xor (x y : W32) :
+    sha256_s1_inv (x ^^^ y) = sha256_s1_inv x ^^^ sha256_s1_inv y := by
+  unfold sha256_s1_inv
+  rw [iterS1_xor, iterS1_xor, iterS1_xor, iterS1_xor, iterS1_xor, iterS1_xor, iterS1_xor]
+  rw [xor_interchange32 (iterS1 3 x) (iterS1 3 y)]
+  rw [xor_interchange32 (iterS1 3 x ^^^ iterS1 5 x) (iterS1 3 y ^^^ iterS1 5 y)]
+  rw [xor_interchange32 (iterS1 3 x ^^^ iterS1 5 x ^^^ iterS1 9 x) (iterS1 3 y ^^^ iterS1 5 y ^^^ iterS1 9 y)]
+  rw [xor_interchange32 (iterS1 3 x ^^^ iterS1 5 x ^^^ iterS1 9 x ^^^ iterS1 11 x)
+      (iterS1 3 y ^^^ iterS1 5 y ^^^ iterS1 9 y ^^^ iterS1 11 y)]
+  rw [xor_interchange32 (iterS1 3 x ^^^ iterS1 5 x ^^^ iterS1 9 x ^^^ iterS1 11 x ^^^ iterS1 19 x)
+      (iterS1 3 y ^^^ iterS1 5 y ^^^ iterS1 9 y ^^^ iterS1 11 y ^^^ iterS1 19 y)]
+  rw [xor_interchange32 (iterS1 3 x ^^^ iterS1 5 x ^^^ iterS1 9 x ^^^ iterS1 11 x ^^^ iterS1 19 x ^^^ iterS1 25 x)
+      (iterS1 3 y ^^^ iterS1 5 y ^^^ iterS1 9 y ^^^ iterS1 11 y ^^^ iterS1 19 y ^^^ iterS1 25 y)]
+
+private def bitMask32 (x : W32) : Nat → W32
+  | 0 => 0
+  | k + 1 =>
+    let prev := bitMask32 x k
+    if x.getLsbD k then prev ^^^ (1#32 <<< k) else prev
+
+private theorem getLsbD_bitMask32 (x : W32) (n i : Nat) (hi : i < 32) :
+    (bitMask32 x n).getLsbD i = (decide (i < n) && x.getLsbD i) := by
+  induction n with
+  | zero => simp [bitMask32]
+  | succ k ih =>
+    simp only [bitMask32]
+    split
+    · rename_i hk
+      rw [BitVec.getLsbD_xor, ih]
+      by_cases hik : i = k
+      · subst hik; simp [hk, hi]
+      · have hlt : (i < k + 1) ↔ (i < k) := by omega
+        have h1 : (1#32 <<< k).getLsbD i = false := by
+          rw [BitVec.getLsbD_shiftLeft]
+          by_cases hge : k ≤ i
+          · have hgt : i - k ≠ 0 := by omega
+            simp [hi, BitVec.getLsbD_one, hgt]
+          · simp [hi, hge]
+        simp [h1, hlt]
+    · rename_i hk
+      rw [ih]
+      by_cases hik : i = k
+      · subst hik; simp [hk]
+      · have hlt : (i < k + 1) ↔ (i < k) := by omega
+        simp [hlt]
+
+private theorem bitMask32_eq (x : W32) : bitMask32 x 32 = x := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [getLsbD_bitMask32 x 32 i hi]
+  simp [hi]
+
+private theorem s1_inv_s1_basis : ∀ (k : Nat), k < 32 →
+    sha256_s1_inv (sha256_s1 (1#32 <<< k)) = (1#32 <<< k)
+  | 0, _ => rfl | 1, _ => rfl | 2, _ => rfl | 3, _ => rfl
+  | 4, _ => rfl | 5, _ => rfl | 6, _ => rfl | 7, _ => rfl
+  | 8, _ => rfl | 9, _ => rfl | 10, _ => rfl | 11, _ => rfl
+  | 12, _ => rfl | 13, _ => rfl | 14, _ => rfl | 15, _ => rfl
+  | 16, _ => rfl | 17, _ => rfl | 18, _ => rfl | 19, _ => rfl
+  | 20, _ => rfl | 21, _ => rfl | 22, _ => rfl | 23, _ => rfl
+  | 24, _ => rfl | 25, _ => rfl | 26, _ => rfl | 27, _ => rfl
+  | 28, _ => rfl | 29, _ => rfl | 30, _ => rfl | 31, _ => rfl
+  | _ + 32, h => absurd h (by omega)
+
+private theorem s1_inv_s1_bitMask32 (x : W32) (n : Nat) (hn : n ≤ 32) :
+    sha256_s1_inv (sha256_s1 (bitMask32 x n)) = bitMask32 x n := by
+  induction n with
+  | zero =>
+    change sha256_s1_inv (sha256_s1 0#32) = 0#32
+    rfl
+  | succ k ih =>
+    have hk : k < 32 := by omega
+    simp only [bitMask32]
+    split
+    · rw [sha256_s1_xor, sha256_s1_inv_xor, ih (by omega), s1_inv_s1_basis k hk]
+    · exact ih (by omega)
+
+/-- SHA-256 `σ_1` is an exact bijection (`sha256_s1_inv` is its explicit 7-term GF(2) inverse). -/
+theorem sha256_s1_left_inv (x : W32) : sha256_s1_inv (sha256_s1 x) = x := by
+  have h := s1_inv_s1_bitMask32 x 32 (Nat.le_refl 32)
+  rwa [bitMask32_eq] at h
+
+theorem sha256_s1_injective {x y : W32} (h : sha256_s1 x = sha256_s1 y) : x = y := by
+  have := congrArg sha256_s1_inv h
+  rwa [sha256_s1_left_inv, sha256_s1_left_inv] at this
+
+/-- **EXACT `s = 9` `W_16` CANCELLATION THEOREM (QUALIFIES `HurdleProofs.lean` THEOREM 1.3):**
+    `HurdleProofs.lean` Theorem 1.3 (`sha256_shift_boundary_obstruction`) proves `W_16 ≠ W'_16` at `s = 9`
+    ONLY under the silent extra assumption `w14 = w14'`. Because index `14 ≥ 9` lies inside the active
+    message window at `s = 9` (`W[0..8] = W'[0..8]`), for ANY `w14 ≠ w14'`, setting
+    `w9' := w9 + σ_1(w14) - σ_1(w14')` produces BOTH `w9 ≠ w9'` (by `σ_1` injectivity) AND exact
+    `W_16 = W'_16` with probability 1! -/
+theorem sha256_s9_w16_exact_cancel
+    (w14 w14' w9 w1 w0 : W32) (hne : w14 ≠ w14') :
+    let w9' := w9 + sha256_s1 w14 - sha256_s1 w14'
+    w9 ≠ w9' ∧ sha256_expand_step w14 w9 w1 w0 = sha256_expand_step w14' w9' w1 w0 := by
+  intro w9'
+  constructor
+  · intro heq
+    have hsub : w9 + sha256_s1 w14 - sha256_s1 w14' = w9 := heq.symm
+    have h1 := congrArg (fun z => z + sha256_s1 w14') hsub
+    simp only [bv_sub_add_cancel] at h1
+    have h2 := congrArg (fun z => z - w9) h1
+    have h3 : sha256_s1 w14 = sha256_s1 w14' := by
+      have hl : (w9 + sha256_s1 w14) - w9 = sha256_s1 w14 := by
+        rw [BitVec.add_comm, BitVec.add_sub_cancel]
+      have hr : (w9 + sha256_s1 w14') - w9 = sha256_s1 w14' := by
+        rw [BitVec.add_comm, BitVec.add_sub_cancel]
+      rwa [hl, hr] at h2
+    exact hne (sha256_s1_injective h3)
+  · unfold sha256_expand_step
+    have hsum : sha256_s1 w14' + w9' = sha256_s1 w14 + w9 := by
+      dsimp only [w9']
+      rw [BitVec.add_comm (sha256_s1 w14'), bv_sub_add_cancel, BitVec.add_comm]
+    rw [hsum]
+
+-- ============================================================================
+-- PART 7: EXACT `s = 9` NON-DEGENERATE FREE-WORD FREEDOM COROLLARY
+-- ============================================================================
+
+/-- **EXACT `s = 9` (`W[0..8] = W'[0..8]`) NON-DEGENERATE FREE-WORD FREEDOM:**
+    Directly refutes the narrative claim that `s = 9` destroys free-word freedom.
+    For ANY bit-width `w`, ANY `iv`, ANY equal-entry Step-9 core `core`, ANY `(wL, wR)`,
+    and ANY `(a0, e5', e6', e7')` satisfying `(e7' ^^^ core.f) &&& (eL9 ^^^ eR9) = 0#w`,
+    the constructed pair `(mL, mR)` satisfies:
+      (1) `∀ t < 9, mL t = mR t` (strictly `s = 9`: zero difference in `W[0..8]`),
+      (2) `∀ t ≥ 9, mL t - mR t = wL t - wR t` (all modular message differences preserved),
+      (3) exact injectivity `(state_1.a, state_9.h, state_9.g, state_9.f) = (a0, e5', e6', e7')`,
+      (4) bit-exact state preservation from Step 12 onward on BOTH lanes. -/
+theorem sha2_s9_double_claw_free_words {w : Nat}
+    (S1 : BitVec w → BitVec w) (K : Nat → BitVec w)
+    (f2 : BitVec w → BitVec w → BitVec w → BitVec w)
+    (iv core : Sha2State w) (a0 e5' e6' e7' : BitVec w)
+    (wL wR : Nat → BitVec w)
+    (hneut :
+      let eL9 := (sha2StepCh S1 K f2 9 core (wL 9)).e
+      let eR9 := (sha2StepCh S1 K f2 9 core (wR 9)).e
+      (e7' ^^^ core.f) &&& (eL9 ^^^ eR9) = 0#w) :
+    let eL9 := (sha2StepCh S1 K f2 9 core (wL 9)).e
+    let mL := doubleClawFullW S1 K f2 iv core a0 e5' e6' e7' eL9 wL
+    let mR := doubleClawFullW S1 K f2 iv core a0 e5' e6' e7' eL9 wR
+    (∀ t, t < 9 → mL t = mR t) ∧
+    (∀ t, 9 ≤ t → mL t - mR t = wL t - wR t) ∧
+    ((sha2RunFrom S1 K f2 0 iv mL 1).a = a0 ∧
+     (sha2RunFrom S1 K f2 0 iv mL 9).h = e5' ∧
+     (sha2RunFrom S1 K f2 0 iv mL 9).g = e6' ∧
+     (sha2RunFrom S1 K f2 0 iv mL 9).f = e7') ∧
+    (∀ k : Nat,
+      sha2RunFrom S1 K f2 0 iv mL (12 + k) = sha2RunFrom S1 K f2 9 core wL (3 + k) ∧
+      sha2RunFrom S1 K f2 0 iv mR (12 + k) = sha2RunFrom S1 K f2 9 core wR (3 + k)) := by
+  intro eL9 mL mR
+  have hdiffs := doubleClawFullW_preserves_diffs S1 K f2 iv core a0 e5' e6' e7' eL9 wL wR
+  have habs := sha2_double_claw_e567_neutral_absorb S1 K f2 iv core a0 e5' e6' e7' wL wR hneut
+  have hst1 : (sha2RunFrom S1 K f2 0 iv mL 1).a = a0 := by
+    have hc1 := sha2RunFrom_congr_prefix S1 K f2 0 iv mL
+      (doubleClawW S1 K f2 iv (perturbE567 core e5' e6' e7') a0) 1
+      (fun k hk => by simp [mL, doubleClawFullW, show k < 9 by omega])
+    rw [hc1, doubleClaw_step_inv S1 K f2 iv (perturbE567 core e5' e6' e7') a0 1]
+    rfl
+  have hst9 : sha2RunFrom S1 K f2 0 iv mL 9 = perturbE567 core e5' e6' e7' := by
+    rw [sha2RunFrom_congr_prefix S1 K f2 0 iv mL
+      (doubleClawW S1 K f2 iv (perturbE567 core e5' e6' e7') a0) 9
+      (fun k hk => by simp [mL, doubleClawFullW, hk])]
+    exact sha2_all_width_9step_std_iv_connect S1 K f2 iv (perturbE567 core e5' e6' e7') a0
+  refine ⟨hdiffs.1, hdiffs.2, ⟨hst1, ?_, ?_, ?_⟩, habs.1⟩
+  · rw [hst9]; rfl
+  · rw [hst9]; rfl
+  · rw [hst9]; rfl
+
+-- ============================================================================
+-- PART 8: ALL-CHANNEL ROUND-0 BLAKE3 `G` CANCELLATION (QUALIFIES `HurdleProofs.lean` 2.1)
+-- ============================================================================
+
+/-- Generic ARX quarter-round `G` at arbitrary bit-width `w` and rotations `(r1, r2, r3, r4)`. -/
+def blakeG_gen {w : Nat} (r1 r2 r3 r4 : Nat) (a b c d x y : BitVec w) :
+    BitVec w × BitVec w × BitVec w × BitVec w :=
+  let a1 := a + b + x
+  let d1 := BitVec.rotateRight (d ^^^ a1) r1
+  let c1 := c + d1
+  let b1 := BitVec.rotateRight (b ^^^ c1) r2
+  let a2 := a1 + b1 + y
+  let d2 := BitVec.rotateRight (d1 ^^^ a2) r3
+  let c2 := c1 + d2
+  let b2 := BitVec.rotateRight (b1 ^^^ c2) r4
+  (a2, b2, c2, d2)
+
+/-- Exact 32-bit BLAKE3 quarter-round `G` (`rotations = 16, 12, 8, 7`). -/
+def blake3G (a b c d x y : W32) : W32 × W32 × W32 × W32 :=
+  blakeG_gen 16 12 8 7 a b c d x y
+
+private theorem bv_xor_cancel_mid {w : Nat} (p q r : BitVec w) :
+    q ^^^ (p ^^^ r ^^^ q) = r ^^^ p := by
+  ext i hi
+  simp only [BitVec.getElem_xor]
+  cases p[i] <;> cases q[i] <;> cases r[i] <;> rfl
+
+/-- **UNIVERSAL ALL-CHANNEL ROUND-0 `BLAKE3` `G` CANCELLATION THEOREM (QUALIFIES `HurdleProofs.lean` 2.1):**
+    `HurdleProofs.lean` Theorem 2.1 (`blake3_G_injective_in_msg`) proves `(x, y)` injectivity ONLY
+    when `d = d'`, which is identical across all 4 Round-0 columns (`K0..K3`).
+    Conversely, for ANY bit-width `w` and ANY differing `d ≠ d'` — covering ALL 4 Round-0 BLAKE3
+    channels (`K0: v[12]=t_lo`, `K1: v[13]=t_hi`, `K2: v[14]=block_len`, `K3: v[15]=flags`) —
+    explicit `(x', y')` achieves an EXACT 4-word output collision `G(a,b,c,d',x',y') = G(a,b,c,d,x,y)`
+    with `x ≠ x' ∧ y ≠ y'`. -/
+theorem blakeG_all_channel_d_cancel {w : Nat} (r1 r2 r3 r4 : Nat)
+    (a b c d d' x y : BitVec w) :
+    let x' := ((a + b + x) ^^^ d ^^^ d') - (a + b)
+    let y' := y + x - x'
+    blakeG_gen r1 r2 r3 r4 a b c d' x' y' = blakeG_gen r1 r2 r3 r4 a b c d x y ∧
+    (d ≠ d' → x ≠ x' ∧ y ≠ y') := by
+  intro x' y'
+  have ha1' : a + b + x' = (a + b + x) ^^^ d ^^^ d' := by
+    dsimp only [x']
+    exact bv_add_sub_cancel_left (a + b) ((a + b + x) ^^^ d ^^^ d')
+  have hd_xor : d' ^^^ (a + b + x') = d ^^^ (a + b + x) := by
+    rw [ha1']
+    exact bv_xor_cancel_mid (a + b + x) d' d
+  have ha2_eq : ∀ b1 : BitVec w, (a + b + x') + b1 + y' = (a + b + x) + b1 + y := by
+    intro b1
+    dsimp only [y']
+    have h1 : (a + b + x') + b1 + (y + x - x') = (a + b + b1 + y + x) + (x' - x') := by
+      rw [BitVec.sub_eq_add_neg, BitVec.sub_eq_add_neg]
+      ac_rfl
+    rw [h1, BitVec.sub_self, BitVec.add_zero]
+    ac_rfl
+  constructor
+  · unfold blakeG_gen
+    dsimp only
+    rw [hd_xor, ha2_eq]
+  · intro hne
+    have hxx' : x ≠ x' := by
+      intro hxeq
+      have h1 : a + b + x = (a + b + x) ^^^ d ^^^ d' := by
+        rw [← ha1', hxeq]
+      have h2 : d = d' := by
+        ext i hi
+        have hi1 := congrArg (fun v => v[i]) h1
+        simp only [BitVec.getElem_xor] at hi1
+        rw [Bool.xor_assoc] at hi1
+        cases hx : (a + b + x)[i] <;> rw [hx] at hi1 <;>
+          cases hd : d[i] <;> cases hd' : d'[i] <;> rw [hd, hd'] at hi1 <;> first | rfl | cases hi1
+      exact hne h2
+    have hyy' : y ≠ y' := by
+      intro hyeq
+      dsimp only [y'] at hyeq
+      have h1 := congrArg (fun z => z + x') hyeq.symm
+      rw [bv_sub_add_cancel] at h1
+      have h2 := congrArg (fun z => z - y) h1
+      have hl : (y + x) - y = x := by rw [BitVec.add_comm, BitVec.add_sub_cancel]
+      have hr : (y + x') - y = x' := by rw [BitVec.add_comm, BitVec.add_sub_cancel]
+      rw [hl, hr] at h2
+      exact hxx' h2
+    exact ⟨hxx', hyy'⟩
+
+/-- Exact 32-bit BLAKE3 specialization of `blakeG_all_channel_d_cancel`. -/
+theorem blake3_G_all_channel_d_cancel (a b c d d' x y : W32) :
+    let x' := ((a + b + x) ^^^ d ^^^ d') - (a + b)
+    let y' := y + x - x'
+    blake3G a b c d' x' y' = blake3G a b c d x y ∧
+    (d ≠ d' → x ≠ x' ∧ y ≠ y') :=
+  blakeG_all_channel_d_cancel 16 12 8 7 a b c d d' x y
+
 #print axioms ch_neutral_third_arg_mod_sub
 #print axioms sha2_all_width_9step_std_iv_connect
 #print axioms doubleClawFullW_preserves_diffs
 #print axioms sha2_double_claw_e567_neutral_absorb
 #print axioms sha2_r40_q15_s17_tail_lc_impossible
 #print axioms sha2_double_claw_preserves_dw16_dw17
+#print axioms sha256_s1_left_inv
+#print axioms sha256_s9_w16_exact_cancel
+#print axioms sha2_s9_double_claw_free_words
+#print axioms blakeG_all_channel_d_cancel
+#print axioms blake3_G_all_channel_d_cancel
 
 end Sha2DoubleClaw

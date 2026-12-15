@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "description": "Open cryptanalysis giveaway: stuck SHA-256 R=39 Q2b (k in {3,4,5}) architecture + non-sensitive BLAKE3-R2/R3 and SHA3-R6 dead-end bounds + formal Lean 4 qualifications of StructuralHurdles.",
+  "sha256_r39_q2b_open_problem": {
+    "target": "SHA-256 39-step (Steps 0..38) collision core",
+    "status": "open_giveaway_stuck_at_steps_10_to_18_bridge",
+    "winning_rotations_w24_eq_2": [
+      {
+        "k": 3,
+        "dW17": "0x00000008",
+        "dW16_base": "0xeffdffff",
+        "dW24": "0x80200000",
+        "sign_configs": 16,
+        "row27_pairs_nc": 128,
+        "row27_pairs_all_carrywalk": 576,
+        "w12_per_pair": 256,
+        "min_pop_dW11": 8,
+        "min_pop_dW11_hex": "0x40045581",
+        "exact_R26_log2": -6.68,
+        "exact_R28_log2": -2.75,
+        "smc_32rep_steps_19_38_log2": -62.865,
+        "smc_99lcb_log2": -63.111
+      },
+      {
+        "k": 4,
+        "dW17": "0x00000010",
+        "dW16_base": "0xdffbfffe",
+        "dW24": "0x003fffff",
+        "sign_configs": 32,
+        "row27_pairs_nc": 64,
+        "row27_pairs_all_carrywalk": 192,
+        "carry_w16_extra_pairs": "256+ via dx16=0x600c0006",
+        "w12_per_pair": 512,
+        "min_pop_dW11": 5,
+        "min_pop_dW11_hex": "0x80080301",
+        "exact_R26_log2": -6.45,
+        "exact_R28_log2": -2.75,
+        "smc_32rep_steps_19_38_log2": -64.246,
+        "smc_99lcb_log2": -64.563
+      },
+      {
+        "k": 5,
+        "dW17": "0x00000020",
+        "dW16_base": "0xbff80004",
+        "dW16_w12free_unlock_mpp": "0xc0080004",
+        "dW24": "0x007ffffe",
+        "sign_configs": 32,
+        "row27_pairs_nc": 160,
+        "row27_pairs_all_carrywalk": 384,
+        "w12_per_pair": 256,
+        "min_pop_dW11": 8,
+        "min_pop_dW11_hex": "0x00115603",
+        "exact_R26_log2": -6.44,
+        "exact_R28_log2": -2.75,
+        "smc_32rep_steps_19_38_log2": -62.158,
+        "smc_99lcb_log2": -62.380,
+        "step9_bonus": "S1(E8)[31] unconstrained (2x bonus, 192 Step-9 rows)"
+      }
+    ],
+    "exact_gf2_schedule_subspaces_k3": {
+      "b8_13_gold": {
+        "dW11": "0x3ffba981",
+        "dW12": "0xfffb0000",
+        "W16_dim": 20,
+        "W16_eqs": ["00000001:1", "02000004:1", "00000028:1", "04000080:1", "04000400:0", "00008000:0", "00020000:1", "04080000:0", "40200000:0", "40800000:0", "05000000:1", "10000000:1"],
+        "W17_dim": 26,
+        "W17_eqs": ["04000002:0", "00000008:0", "10000020:0", "00040080:0", "80004000:0", "01100000:0"],
+        "W12_dim": 8,
+        "W12_eqs": ["00020001:0", "10000008:1", "08000010:0", "00000020:0", "08000040:1", "08000080:1", "08000100:0", "00000200:0", "08000400:1", "08000800:1", "08001000:0", "00002000:1", "20004000:0", "40008000:0", "00010000:1", "00040000:0", "00080000:0", "00100000:0", "00200000:0", "00400000:0", "00800000:0", "01000000:1", "0a000000:1", "04000000:1"]
+      },
+      "t24": {
+        "dW11": "0x4003a67f",
+        "dW12": "0x00050000",
+        "W16_dim": 20,
+        "W16_eqs": ["00000001:1", "02000004:1", "00000028:0", "04000080:0", "04000400:0", "00008000:0", "00020000:1", "04080000:1", "40200000:0", "40800000:0", "05000000:0", "10000000:1"],
+        "W17_dim": 26,
+        "W17_eqs": ["04000002:1", "00000008:0", "10000020:1", "00040080:0", "80004000:0", "01100000:0"],
+        "W12_dim": 8,
+        "W12_eqs": ["00020001:1", "10000008:1", "08000010:0", "00000020:1", "08000040:1", "08000080:1", "08000100:0", "00000200:1", "08000400:1", "08000800:1", "08001000:0", "00002000:0", "20004000:1", "40008000:1", "00010000:0", "00040000:1", "00080000:1", "00100000:1", "00200000:1", "00400000:1", "00800000:1", "01000000:0", "0a000000:1", "04000000:0"]
+      }
+    },
+    "concrete_steps_0_18_gold_witnesses_tail_failed": [
+      {
+        "id": "HIT_1",
+        "k": 3,
+        "w9L": "0xd902db65", "w10L": "0x74229104", "w11L": "0x8000ec3d", "w12L": "0xe703eccb",
+        "w13": "0x97086b1c", "w14": "0x4e568242", "w15": "0xc70329b8", "w16L": "0xdeba44f3", "w17L": "0x5d89dbb2",
+        "dA16": "0x7fe00000", "xA16": "0x80200000", "dA17": "0x00000000", "dA18": "0x00000008",
+        "pop_xE16_xE17": [14, 18], "dE18": "0xbfa00002",
+        "tail_closer_status": "UNSAT_2.53s_step21_E17_gate"
+      },
+      {
+        "id": "HIT_2",
+        "k": 3,
+        "w9L": "0x5592e327", "w10L": "0xcd9bfc46", "w11L": "0x8002ec3d", "w12L": "0x97012440",
+        "w13": "0xcef8e6bd", "w14": "0x92b60494", "w15": "0xab638902", "w16L": "0x39167327", "w17L": "0x5f8f4ea7",
+        "dA16": "0x7fe00000", "xA16": "0x80200000", "dA17": "0x00000000", "dA18": "0x00000008",
+        "pop_xE16_xE17": [20, 20], "dE18": "0x1fdfe000",
+        "tail_closer_status": "UNSAT_3.72s_step21_E17_gate"
+      }
+    ],
+    "live_k5_w12free_funnel_where_we_stopped": {
+      "family": "k=5 mpp_p32 nc128 (dW16=0xc0080004, dW17=+32, dW11=0xfff169fb, dW12=0xffec0000)",
+      "dfs_nodes_swept": 15482000000000,
+      "avg_nodes_per_sec_blackwell": 23010000000,
+      "raw_stage2_cores": 62699000000,
+      "eq10a_9aq": 1812580,
+      "eq9a": 4851,
+      "e11_eq12e": 1446,
+      "w12free_survivors": 7416,
+      "row27_w12_evals": 1898496,
+      "eq11_32_hits": 0,
+      "z3_w12free_7eq_sat_rate": "4/4 on audited mpp_p32 golden cores",
+      "remaining_gap": "1.90M (~2^20.9) W12 evals tried vs ~2^24 expected per EQ11_32 hit"
+    }
+  },
+  "blake3_r2_r3_dead_ends": {
+    "odd_delta_and_63v64_c3_fact_p": {
+      "tested_deltas": [-3, -1, 1, 3],
+      "verdict": "PROVED_UNSAT_STANDALONE",
+      "detail": "Column-3 Fact-P (dY7=0, dY15=0) is concretely UNSAT for 63 vs 64 B (delta=-1) and all odd delta in {-3,-1,+1,+3}."
+    },
+    "relaxing_fact_p_dY15": {
+      "verdict": "E0_UNSAT",
+      "detail": "E0 (dm=0, dY15!=0 -> dZ0=dZ10=0) is UNSAT; dY15=0 is forced. E2 (dY7!=0 -> dZ2=dZ8=0) adds min XDP2 >= 55."
+    },
+    "two_block_dcv_nonzero_128v128": {
+      "A_c3_dm4_1word_dCV2": {"phase0_cost_log2": ">=112", "phase1_reff_log2": 10.0, "verdict": "BLOCKED"},
+      "B_c0_dm2_dm6_2word_dCV13": {"phase0_cost_log2": ">=96", "phase1_reff_log2": 21.0, "verdict": "BLOCKED"},
+      "delta0_no_c3_ceiling": {"phase1_reff_log2": 32.32, "verdict": "BLOCKED"}
+    }
+  },
+  "sha3_r6_multi_target_da4_dead_end": {
+    "source_dA3_w3": 11,
+    "total_valid_dA4_outputs": 2048,
+    "cp_kernel_targets_count": 8,
+    "exact_H2_top4_targets": [
+      {"id": "T0_4cp_A4", "hw": 4, "w4_min": 8, "dimV": 6, "H2_bits": 145.853797, "C_ratio": 1.0},
+      {"id": "T2", "hw": 6, "w4_min": 12, "dimV": 10, "H2_bits": 152.184703, "C_ratio": 0.012422},
+      {"id": "T3", "hw": 6, "w4_min": 12, "dimV": 10, "H2_bits": 152.631177, "C_ratio": 0.009116},
+      {"id": "T1", "hw": 6, "w4_min": 12, "dimV": 10, "H2_bits": 152.783039, "C_ratio": 0.008205}
+    ],
+    "disjoint_pairs_among_top8": "27/28 pairs have identically C_{i,j} = 0 due to incompatible 5-bit dB5 slices",
+    "r2_to_r3_uniformity_test": {"samples": 65536, "distinct_hits": "2048/2048", "pearson_chi2": 2075.6, "df": 2047},
+    "verdict": "NEGATIVE: accepting K>1 dA4 targets dilutes T0 self-collision by 1/K^2 so H2(S) grows by ~2*log2(K) instead of log2(K)"
+  },
+  "lean4_hurdle_qualifications": {
+    "module": "proofs/Sha2DoubleClaw.lean",
+    "checked_theorems": 10,
+    "sorry_count": 0,
+    "native_decide_count": 0,
+    "new_qualifications_of_HurdleProofs_lean": [
+      "sha256_s9_w16_exact_cancel: qualifies HurdleProofs.lean Theorem 1.3 (at s=9, t=14 is active, so w14!=w14' & w9'=w9+s1(w14)-s1(w14') gives w9!=w9' AND W_16=W'_16 with prob 1)",
+      "sha2_s9_double_claw_free_words: refutes claim that s=9 (W[0..8]=W'[0..8]) eliminates free-word freedom (all 3w + (w - hw(dE9)) state bits map injectively inside s=9)",
+      "blake3_G_all_channel_d_cancel: qualifies HurdleProofs.lean Theorem 2.1 (Round-0 G cancellation is algebraically identical across ALL 4 columns K0/v[12], K1/v[13], K2/v[14], K3/v[15] whenever d!=d')"
+    ]
+  }
+}
