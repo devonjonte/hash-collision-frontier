@@ -48,3 +48,13 @@ A compact, zero-cruft cryptanalyst's toolkit for reduced-round **full ordinary c
 ## Requirements
 - **Lean proofs:** Lean `4.34.1` (zero external packages / zero `mathlib`).
 - **Tools:** Python `3.10+` (stdlib only); `kissat` or `cadical` (and optionally `drat-trim`) for SAT/UNSAT certification; `cc -O3 -fopenmp` for `tools/sha3_sweeper.c`.
+
+---
+
+## Contributed Pure-Kernel Modules: Poseidon-Orchard & SHA-256 Algebraic / Noether Mod-15 Barriers
+
+| Path | What it provides |
+|---|---|
+| [`proofs/PoseidonOrchardBarriers.lean`](proofs/PoseidonOrchardBarriers.lean) | **20 checked theorems (43 total decls, `0 sorry`, `0 native_decide`):** Poseidon-Orchard (`P128Pow5T3` over 255-bit Pallas) universal quintic S-box rank-`≤5` bilinear & additive claw impossibility, concrete 2-round deployed Pallas right-inverse barrier, Round-0 exact additive claw, partial-round Krylov eigen-decoupling & 3-round zero-trail barrier, middle-out uniqueness, 2-round affine bypass, and Grassi shift absorption (extends [`0xplemonade/poseidon-orchard-claw-barriers`](https://github.com/0xplemonade/poseidon-orchard-claw-barriers)) |
+| [`proofs/Sha256AlgebraicBarriers.lean`](proofs/Sha256AlgebraicBarriers.lean) | **16 checked theorems (`0 sorry`, `0 native_decide`):** SHA-256 bidirectional step bijection & `W`-free/`K`-free `(A, E)` invariant, exact cyclic bit-shift equivariance of `Σ₀/Σ₁/Ch/Maj` + modular addition carry-boundary break witness, exact `σ₀`/`σ₁` commutator defect across all 32 bit rotations (`k ∈ {29, 30, 31}` iff zero, `Q2b` `k ∈ {3, 4, 5}` weights), and `k`-shift same-CV / free-start barriers |
+| [`proofs/Sha256NoetherMod15.lean`](proofs/Sha256NoetherMod15.lean) | **17 checked theorems (`0 sorry`, `0 native_decide`):** exact Noether mod-15 & mod-3 carry-adjusted conservation laws for SHA-256 `ROTR`, `Σ₀`, `Σ₁`, `T₂`, co-moving `(A_t - E_t)`, and 2-round linear cancellation of `A_t - Σ₀(A_t)` and `E_t + Σ₁(E_t)` via `(a ⊕ b ⊕ c) + 2·Maj(a,b,c) = a + b + c` |
