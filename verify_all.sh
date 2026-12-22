@@ -24,7 +24,7 @@ if [[ ${1:-} == --board ]]; then
 else
   mods+=(Keccak Chi5DerivativeLinearization Sha2DoubleClaw SlhDsaAttacks Blake3R4Weaknesses BigThreeSafety UnifiedCryptanalysisTheory Wave3SymmetricBarriers)
   mods+=(Blake3FoldAndParityObstructions Blake3R2MsbEraserAndFactP Blake3ArxC3Algebra Blake3R3RotSlideAndSignLaws)
-  mods+=(Sha256ExpansionBijectionAndExtensionBarriers Sha2WeirdTransformationsAndClaws Sha256KShiftSameCVBarriers Sha256RotationEquivarianceAndBidirectionalInvariants Gc2BitSound Sha256QuotientAndGaugeBijection Sha256R40QuotientAndObstructions Sha256NoetherMod15 Sha256R39Q2bAlgebra Sha256R39SuperconductorBit13AndD11 Sha256R39M9AdjointAndE8HyperAlgebra)
+  mods+=(Sha256ExpansionBijectionAndExtensionBarriers Sha2WeirdTransformationsAndClaws Sha256KShiftSameCVBarriers Sha256RotationEquivarianceAndBidirectionalInvariants Gc2BitSound Sha256QuotientAndGaugeBijection Sha256R40QuotientAndObstructions Sha256NoetherMod15 Sha256R39Q2bAlgebra Sha256R39SuperconductorBit13AndD11 Sha256R39M9AdjointAndE8HyperAlgebra Sha256R39ModeCAndStep17Barriers)
 fi
 for m in "${mods[@]}" Spec Encoding Permutation Frontier; do
   f="$ROOT/proofs/$m.lean"
@@ -73,6 +73,7 @@ python3 "$ROOT/tools/slh_dsa_keccak_auditor.py" --self-test
 python3 "$ROOT/tools/sha2_naf_schedule_sat.py" --self-test
 python3 "$ROOT/tools/sha2_tail_auditor.py" --self-test
 python3 "$ROOT/tools/sha2_domino_solver.py" --self-test
+python3 "$ROOT/tools/sha256_r39_sub80_barriers_auditor.py" --self-test
 python3 "$ROOT/tools/sha3_w_inf_auditor.py" --self-test
 python3 "$ROOT/tools/sha3_bilinear_connector.py" --self-test
 

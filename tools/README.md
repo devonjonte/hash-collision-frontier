@@ -15,6 +15,7 @@
 | Prove concrete-pair signed-modular NAF schedule optima (`SHA-256` & `SHA-512`) or `SHA256-r40` `L = 9` tail walls | [`sha2_naf_schedule_sat.py`](sha2_naf_schedule_sat.py) | `python3 tools/sha2_naf_schedule_sat.py --r40-L9-bit 31 --drat-out /tmp/r40_b31.drat` |
 | Optimize `SHA256-r39` Row-20 `ΔE17` tails (`K_31-NAF5`, `2^{-67.771}`), verify on real FIPS 180-4 `SHA-256`, & test `Steps 10..17` SAT | [`sha2_tail_auditor.py`](sha2_tail_auditor.py) | `python3 tools/sha2_tail_auditor.py --spectrum && python3 tools/sha2_tail_auditor.py --verify-preset k31-naf5 --check-t10-17` |
 | Solve `s0(w + dW) - s0(w) == rhs`, peel `4` steps off a `SHA-2` digest, or run `SHA-256`/`SHA-512` domino distinguishers | [`sha2_domino_solver.py`](sha2_domino_solver.py) | `python3 tools/sha2_domino_solver.py --solve-s0 0xba5421f9 0xfd77ff00` |
+| Verify `SHA256-r39` `< 80 g` Mode-C collapse, Step-17 conservation, `nw17L[31]` R19 guard, 32-state `W17` DFA, & `0x14044aa8` Inside-Out solver | [`sha256_r39_sub80_barriers_auditor.py`](sha256_r39_sub80_barriers_auditor.py) | `python3 tools/sha256_r39_sub80_barriers_auditor.py --self-test` |
 | Certify `W = inf` `3r` `SHA3-256` obstructions (`hw(ΔB_4) <= 2`, `2`-col `ΔA_3` orbits, `ΔA_4 ∈ ker(θ_4)`, `ker45` pullbacks) | [`sha3_w_inf_auditor.py`](sha3_w_inf_auditor.py) | `python3 tools/sha3_w_inf_auditor.py --audit-ker45-pullback 26 --max-hw 256 --drat-out /tmp/k45.drat` |
 | Build a `2r` or `3r`-locked `SHA3-256` / `TurboSHAKE128` affine collision subspace & export `subspace.h` | [`sha3_bilinear_connector.py`](sha3_bilinear_connector.py) | `python3 tools/sha3_bilinear_connector.py --profile sha3-256 --mode 3r --max-ddt2 42 --export-h /tmp/sub.h --verify-live 256` |
 | Sweep an exported Keccak affine subspace in parallel with OpenMP Gray-code enumeration | [`sha3_sweeper.c`](sha3_sweeper.c) | `cc -O3 -fopenmp -DSUBSPACE_HEADER="\"/tmp/sub.h\"" tools/sha3_sweeper.c -o /tmp/sweep -lm && /tmp/sweep` |
@@ -33,7 +34,7 @@
 Run every self-test (official KATs, exact truth tables, and witness checks — zero SAT solver required):
 ```bash
 python3 tools/_sat_core.py
-for t in blake3_arx_sat blake3_r2r3_decoupled_solver blake3_r4_weakness_auditor blake3_multiblock_chaining_auditor blake3_signed_naf_auditor blake3_signed_sat_auditor slincs_vnext_ref_audit slh_dsa_keccak_auditor sha2_naf_schedule_sat sha2_tail_auditor sha2_domino_solver sha3_w_inf_auditor sha3_bilinear_connector; do
+for t in blake3_arx_sat blake3_r2r3_decoupled_solver blake3_r4_weakness_auditor blake3_multiblock_chaining_auditor blake3_signed_naf_auditor blake3_signed_sat_auditor slincs_vnext_ref_audit slh_dsa_keccak_auditor sha2_naf_schedule_sat sha2_tail_auditor sha2_domino_solver sha256_r39_sub80_barriers_auditor sha3_w_inf_auditor sha3_bilinear_connector; do
   python3 "tools/${t}.py" --self-test
 done
 ```

@@ -1,6 +1,6 @@
 # Lean 4.34.1 Proof Modules (`proofs/`)
 
-All **28 Lean 4.34.1 modules** in this directory compile with **zero `sorry`**, **zero `native_decide`**, and **zero external packages (`mathlib`-free)**, using only standard Lean core axioms (`propext`, `Quot.sound`, `Classical.choice`).
+All **30 Lean 4.34.1 modules** in this directory compile with **zero `sorry`**, **zero `native_decide`**, and **zero external packages (`mathlib`-free)**, using only standard Lean core axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
 Verify any single file in seconds:
 ```bash
@@ -58,9 +58,9 @@ Or verify the baseline defensive cover (`D1`–`D6`) and calibration gate:
 
 ---
 
-## 5. Community Contributions (15 Modules by `@0xplemonade`, PRs `#3`–`#14`)
+## 5. Community Contributions (16 Modules by `@0xplemonade`, PRs `#3`–`#14`+)
 
-All 15 modules below were contributed by `@0xplemonade` and kernel-verified under pinned Lean 4.34.1 (zero `sorry`, zero `native_decide`):
+All 16 modules below were contributed by `@0xplemonade` and kernel-verified under pinned Lean 4.34.1 (zero `sorry`, zero `native_decide`):
 
 | Family | Module | Theorems | Scope |
 |---|---|---:|---|
@@ -71,6 +71,7 @@ All 15 modules below were contributed by `@0xplemonade` and kernel-verified unde
 | `SHA-256` | [`Sha256R39SuperconductorBit13AndD11.lean`](Sha256R39SuperconductorBit13AndD11.lean) | 117 | `R = 39` `b = 31` 9-word closure, `GF(2)` `|S17*|` rank-cap certificates, Superconductor, `xA10 = 0x2000`, and `D11` algebra (PR `#13`). |
 | `SHA-256` | [`Sha256R39M9AdjointAndE8HyperAlgebra.lean`](Sha256R39M9AdjointAndE8HyperAlgebra.lean) | 21 | `R = 39` `M9/REV3` adjoint and `E8-HYPER` differential algebra (PR `#13`). |
 | `SHA-256` | [`Sha256R39Q2bAlgebra.lean`](Sha256R39Q2bAlgebra.lean) | 17 | 39-step `Q2b` message-schedule algebraic relations (paired with [`docs/Q2B_R39_OPEN_PROBLEM.md`](../docs/Q2B_R39_OPEN_PROBLEM.md) & [`datasets/q2b_r39_and_dead_ends.json`](../datasets/q2b_r39_and_dead_ends.json), PR `#14`). |
+| `SHA-256` | [`Sha256R39ModeCAndStep17Barriers.lean`](Sha256R39ModeCAndStep17Barriers.lean) | 16 | `R = 39` `< 80 g` Mode-C quotient collapse, opposite-sign Step-17 conservation vs. `T2_12`, `nw17L[31]` R19 MSB guard, `0xC0` coset lock, `EL15[2]` bit-2 masking, `0x14044aa8` commutator, & `W16` bit-9 parity wall (paired with [`docs/R39_SUB80_OPEN_PROBLEM.md`](../docs/R39_SUB80_OPEN_PROBLEM.md) & [`datasets/sha256_r39_sub80_barriers_and_dfas.json`](../datasets/sha256_r39_sub80_barriers_and_dfas.json)). |
 | `SHA-256` | [`Sha256R40QuotientAndObstructions.lean`](Sha256R40QuotientAndObstructions.lean) | 16 | 40-step `SHA-256` quotient obstructions. |
 | `SHA-256` | [`Sha256QuotientAndGaugeBijection.lean`](Sha256QuotientAndGaugeBijection.lean) | 11 | Quotient & gauge bijections on `SHA-256` round transitions. |
 | `SHA-256` | [`Sha256ExpansionBijectionAndExtensionBarriers.lean`](Sha256ExpansionBijectionAndExtensionBarriers.lean) | 15 | Message-expansion bijections and extension barriers. |
