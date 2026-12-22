@@ -1,0 +1,336 @@
+{
+  "title": "BLAKE3 3.0-Round Shorter-Than-129B Collision Audit: 7 New FREE-CV Twins & 1,529/1,529 Real-IV[5] UNSAT Census (2026-12-22)",
+  "strict_scope_warning": "All 8 concrete witnesses below are FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collisions on 3.0-round BLAKE3. They are NOT real-IV collisions; real-IV <= 128 B (2-block flags=0x0A) and <= 64 B (1-block CV=IV flags=0x0B) remain OPEN.",
+  "explicit_diff_propagator_benchmarks": {
+    "free_cv_flags_0x0A_64B_300_runs": {
+      "sat": 300,
+      "total": 300,
+      "wall_s_total_60cores": 36.09,
+      "median_s": 4.7
+    },
+    "free_cv_flags_0x0A_56B_120B_equiv": {
+      "sat": 8,
+      "total": 8,
+      "median_s": 5.19
+    },
+    "gold_cv1_flags_0x00_scratch_rediscovery": {
+      "with_rigid_hints_s": 40.19,
+      "zero_hints_s": 52.14,
+      "free_sparse_kakb16_k6_s": 56.81,
+      "soft_card_k6_r4_s": 88.48,
+      "soft_card_k8_r5_s": 202.64,
+      "rediscovered_digest_hex": "ee722b6458d8b79f94d737880644c13e8f9ab005abcd8390b7d7c2f73ed41662"
+    }
+  },
+  "real_iv_128B_barrier_measurements": {
+    "ex00_15_exact_cv5_flags_0x0A_free_cv0": {
+      "sat": 13,
+      "unsat": 3,
+      "total": 16,
+      "range_s": [
+        11.85,
+        42.37
+      ]
+    },
+    "all_8_fixed_pinned_r1dx_r2x_unsat_count": {
+      "unsat": 116,
+      "sat": 0,
+      "sets": [
+        "EX00..15",
+        "B0F_00..39",
+        "B0A_00..23",
+        "C0A_00..23",
+        "C00_00..11"
+      ]
+    },
+    "ex00_15_stop_r1d_no_r2col": {
+      "unsat": 16,
+      "sat": 0
+    },
+    "ex10_cv0_bit_fix_probe": {
+      "fix_4_bits": "SAT (22.12s)",
+      "fix_8_bits": "UNSAT (40.77s)",
+      "implied_cv0_deficit_bits": "~25"
+    },
+    "gold_cv1_flags_0x0A_soft_card_k8_rx2230": "UNSAT (296.54s)",
+    "free0a_300_sample_cv5_rigidity": {
+      "gf2_affine_rank": "240/256",
+      "cv5_fixed_bits": 15,
+      "cv5_mask": "0x227d1437",
+      "cv5_val": "0x00291002",
+      "cv5_linear_relation": "CV[5][14] ^ CV[5][15] == 1",
+      "cv5_unique_out_of_300": 273,
+      "r0col_g1_a1_fixed_bits": "28/32 (8 unique values)",
+      "r0col_g1_s13_fixed_bits": "29/32 (3 unique values)"
+    }
+  },
+  "real_iv_64B_goldzweig_twin_census": {
+    "family": "Non-wrapping Goldzweig-identity twins: kb=(1<<b0)|(1<<b1)[|(1<<b2)], ka=(1<<s)-(1<<(b0+1))-kb, rx=kb+(1<<(b0+1)), dm={2:(ka<<16)+ka, 3:kb<<16, 11:-(ka<<16), 13:-ka}",
+    "s_le_15_plus_shifts_total": 1452,
+    "s_eq_16_distinct_new_total": 77,
+    "total_unique_tested_on_real_IV5": 1529,
+    "real_IV5_unsat": 1529,
+    "real_IV5_sat": 0,
+    "real_IV5_to": 0,
+    "cyclic_rotations_of_gold_dm_free_cv_unsat": "31/31",
+    "iv5_lo_zeros_4_kb_hw_le_3_hw_le_8_unsat": true,
+    "iv5_gold_dm_no_r1dx_sat": {
+      "sat": "12/12 in 4.34s",
+      "global_min_hw_xa_xc": 11,
+      "min_pair": [
+        "0x23f00000",
+        "0x26100000"
+      ]
+    },
+    "iv64_all8_gold_dm_hw11_rx2230": "UNSAT (0.32s)"
+  },
+  "exhaustive_65535_support_min_eq": {
+    "full_512b_global_min_cancellations": {
+      "E": 16,
+      "bits": 512,
+      "E_le_15": "UNSAT (0.16s)"
+    },
+    "folded_256b_global_min_cancellations": {
+      "E": 8,
+      "bits": 256,
+      "E_le_7": "UNSAT (0.03s)"
+    },
+    "zero_r0col_folded256_9G_supports": [
+      [
+        8
+      ],
+      [
+        12
+      ],
+      [
+        14
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        12,
+        13
+      ]
+    ]
+  },
+  "free_cv_verified_twins": [
+    {
+      "attack_class": "FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collision on 3.0r BLAKE3 (NOT real-IV)",
+      "name": "SHIFT_4_GOLD",
+      "ka": "0x1dd0",
+      "kb": "0x2210",
+      "r2_x": "0x2230",
+      "dm": {
+        "2": "0x1dd01dd0",
+        "3": "0x22100000",
+        "11": "0xe2300000",
+        "13": "0xffffe230"
+      },
+      "solve_s": 3.47,
+      "cv": [
+        "0x8e222f96",
+        "0x6ccb6809",
+        "0xf6cd0381",
+        "0xd7193d9c",
+        "0xdba591ea",
+        "0xc5abb04a",
+        "0x18875f1",
+        "0xb94c265c"
+      ],
+      "m1_hex": "bc0f7e21877f165e9dcb1fbf270ad28dc32fd25855bd583d5fdcd8b25cabbf62e763248dca90b53b756759ec941dd3b17629176595edc6f8f6dbeda0a40fe56a",
+      "m2_hex": "bc0f7e21877f165e6de9efdc270ae2afc32fd25855bd583d5fdcd8b25cabbf62e763248dca90b53b756759ec941d039476291765c5cfc6f8f6dbeda0a40fe56a",
+      "digest_hex": "0ad869e1b901192779819f8537941e61f57a48fa939e97e70aff807e0ba810ef"
+    },
+    {
+      "attack_class": "FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collision on 3.0r BLAKE3 (NOT real-IV)",
+      "name": "T3_s11_0_5_10",
+      "ka": "0x3dd",
+      "kb": "0x421",
+      "r2_x": "0x423",
+      "dm": {
+        "2": "0x3dd03dd",
+        "3": "0x4210000",
+        "11": "0xfc230000",
+        "13": "0xfffffc23"
+      },
+      "solve_s": 7.45,
+      "cv": [
+        "0xc39a81cb",
+        "0xf6b3ca7d",
+        "0x3d915e11",
+        "0xb48a124a",
+        "0xbdbd800",
+        "0x4b86acf0",
+        "0x47913eff",
+        "0xeadf78f4"
+      ],
+      "m1_hex": "9cf7889c2cc692ba384b42ecb1bb94de2e115d96c1c3a65d01dcec00f6d941d2c5b5e3c44b0c722bdd838b38b8dc40e45c4ed07b8138395e31c4d08fc13649ba",
+      "m2_hex": "9cf7889c2cc692ba154f1ff0b1bbb5e22e115d96c1c3a65d01dcec00f6d941d2c5b5e3c44b0c722bdd838b38b8dc63e05c4ed07ba434395e31c4d08fc13649ba",
+      "digest_hex": "99097271e3b1260d75c87db2b77e7f403e6c0383043615038355f9c2faf23ea6"
+    },
+    {
+      "attack_class": "FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collision on 3.0r BLAKE3 (NOT real-IV)",
+      "name": "T3_s12_0_6_11",
+      "ka": "0x7bd",
+      "kb": "0x841",
+      "r2_x": "0x843",
+      "dm": {
+        "2": "0x7bd07bd",
+        "3": "0x8410000",
+        "11": "0xf8430000",
+        "13": "0xfffff843"
+      },
+      "solve_s": 8.98,
+      "cv": [
+        "0xff84200d",
+        "0x78e3592c",
+        "0x580c03e3",
+        "0xfeb72260",
+        "0x1a576411",
+        "0x8ab66c68",
+        "0x50fb81c6",
+        "0x6638192c"
+      ],
+      "m1_hex": "b50533270bf134451d3902725bb11326884ed375b3f11812f844e5fd02419884bde4d23df7a3a28ca9e89ca028635354a6b45903e422899494a26adc8ee18646",
+      "m2_hex": "b50533270bf13445da40bf795bb1542e884ed375b3f11812f844e5fd02419884bde4d23df7a3a28ca9e89ca02863964ca6b45903271b899494a26adc8ee18646",
+      "digest_hex": "0457ffa6b062cdd840dace87528cffb2959af44d96d0513f851acc59028048af"
+    },
+    {
+      "attack_class": "FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collision on 3.0r BLAKE3 (NOT real-IV)",
+      "name": "T3_s13_0_7_12",
+      "ka": "0xf7d",
+      "kb": "0x1081",
+      "r2_x": "0x1083",
+      "dm": {
+        "2": "0xf7d0f7d",
+        "3": "0x10810000",
+        "11": "0xf0830000",
+        "13": "0xfffff083"
+      },
+      "solve_s": 7.7,
+      "cv": [
+        "0xba33f5a9",
+        "0xc0bb830a",
+        "0xca2ada41",
+        "0x4434afb1",
+        "0x59ae463c",
+        "0x9ed46c0b",
+        "0x7240b066",
+        "0x88df4662"
+      ],
+      "m1_hex": "bce53db21450cc8bddd34cdb0d1d2beba0d784e959a28379311b5843a90d56c3f246ac7ce6fddfdf6add8cee15ffd596cd20bc9d924546552b30672c5099b5ed",
+      "m2_hex": "bce53db21450cc8b5ae3c9ea0d1dacfba0d784e959a28379311b5843a90d56c3f246ac7ce6fddfdf6add8cee15ff5887cd20bc9d153646552b30672c5099b5ed",
+      "digest_hex": "4afa01ba863a83fe343a3e3b53be1e640d97fe6ea8ff5d284af9ad43d46f112e"
+    },
+    {
+      "attack_class": "FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collision on 3.0r BLAKE3 (NOT real-IV)",
+      "name": "T3_s13_0_8_12",
+      "ka": "0xefd",
+      "kb": "0x1101",
+      "r2_x": "0x1103",
+      "dm": {
+        "2": "0xefd0efd",
+        "3": "0x11010000",
+        "11": "0xf1030000",
+        "13": "0xfffff103"
+      },
+      "solve_s": 5.56,
+      "cv": [
+        "0xd564c00b",
+        "0xd0e96d8d",
+        "0x4c174aa5",
+        "0x5ce8569f",
+        "0xc51fe3b1",
+        "0xb1a3cb2",
+        "0xd17548eb",
+        "0x82a57887"
+      ],
+      "m1_hex": "835b4ab96c58dbd9da1238eae301fc7520c768ef0e553c12a84b2b05e650ee8a644313c28bc24e0c4e277491895f1c48118a49d2b5fb04a54b5f922050ac8ac1",
+      "m2_hex": "835b4ab96c58dbd9d72135f9e301fd8620c768ef0e553c12a84b2b05e650ee8a644313c28bc24e0c4e277491895f1f39118a49d2b8ec04a54b5f922050ac8ac1",
+      "digest_hex": "6bddd59bc07a8600d4a62459efd36ddc7331c59056b7531eb57ee564e11c4d50"
+    },
+    {
+      "attack_class": "FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collision on 3.0r BLAKE3 (NOT real-IV)",
+      "name": "T3_s14_0_8_13",
+      "ka": "0x1efd",
+      "kb": "0x2101",
+      "r2_x": "0x2103",
+      "dm": {
+        "2": "0x1efd1efd",
+        "3": "0x21010000",
+        "11": "0xe1030000",
+        "13": "0xffffe103"
+      },
+      "solve_s": 4.47,
+      "cv": [
+        "0xb20178df",
+        "0x92e1c9d7",
+        "0x7e6939b5",
+        "0x1956e588",
+        "0x4f151259",
+        "0x83524a30",
+        "0x1a707fbb",
+        "0xd44469d8"
+      ],
+      "m1_hex": "cffb5d892ec767fe125108ace7d93faa91564d3008401a6c6ea3bf5e7d6fca05858be92e7f03e847b0b4e7aaaaad85453fd5bf85b5e4b3fe2e94d8122c1428f9",
+      "m2_hex": "cffb5d892ec767fe0f7005cbe7d940cb91564d3008401a6c6ea3bf5e7d6fca05858be92e7f03e847b0b4e7aaaaad88263fd5bf85b8c5b3fe2e94d8122c1428f9",
+      "digest_hex": "af8403d626651c2e6a178154a690c82dc25df8aa5897914a222e323451babb66"
+    },
+    {
+      "attack_class": "FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collision on 3.0r BLAKE3 (NOT real-IV)",
+      "name": "T3_s15_0_9_14",
+      "ka": "0x3dfd",
+      "kb": "0x4201",
+      "r2_x": "0x4203",
+      "dm": {
+        "2": "0x3dfd3dfd",
+        "3": "0x42010000",
+        "11": "0xc2030000",
+        "13": "0xffffc203"
+      },
+      "solve_s": 5.09,
+      "cv": [
+        "0x74b6ea20",
+        "0x4a60efa0",
+        "0x22221aa5",
+        "0x373847fd",
+        "0x9d6d57c0",
+        "0xd6c550c1",
+        "0x14cee244",
+        "0xc6f8eef4"
+      ],
+      "m1_hex": "8bb7146ab681c3e937c555917722892c2e5a9bd35b6e08c88fcf04de4d6209875c97c3c3cc8b26bba3b87b292a7ac5781f73af2ff49a4f483f584a3df5950a59",
+      "m2_hex": "8bb7146ab681c3e9340353cf77228a6e2e5a9bd35b6e08c88fcf04de4d6209875c97c3c3cc8b26bba3b87b292a7ac83a1f73af2ff75c4f483f584a3df5950a59",
+      "digest_hex": "db70828c3af40b4483d0afe7b5543998abfdefe74d2ac100e6da00328d80bdb3"
+    },
+    {
+      "attack_class": "FREE-CV (free-start) 1-block 64 B flags=0x0A full 512/512-bit state collision on 3.0r BLAKE3 (NOT real-IV)",
+      "name": "T3_s16_0_5_15",
+      "ka": "0x7fdd",
+      "kb": "0x8021",
+      "r2_x": "0x8023",
+      "dm": {
+        "2": "0x7fdd7fdd",
+        "3": "0x80210000",
+        "11": "0x80230000",
+        "13": "0xffff8023"
+      },
+      "solve_s": 7.65,
+      "cv": [
+        "0x4cfc30c2",
+        "0x9b85ebe9",
+        "0x7720cb69",
+        "0x35d613d8",
+        "0xe2dc7fff",
+        "0x157c9c98",
+        "0x6f0537de",
+        "0x45b07adf"
+      ],
+      "m1_hex": "dee055fac58717a71a5c99088a1aad058b78764c75a3b17a29cb7a6b1e340fcf403f37114bb110b9312caf61ab83109c64f804d065ca039ce25eb89cdfa001b0",
+      "m2_hex": "dee055fac58717a7f7db76888a1ace858b78764c75a3b17a29cb7a6b1e340fcf403f37114bb110b9312caf61ab83331c64f804d0884a039ce25eb89cdfa001b0",
+      "digest_hex": "9c87e6a90b078afd63e64b8c943dc625b9120c0fc9e878d46ac4ddabe825a3c5"
+    }
+  ]
+}

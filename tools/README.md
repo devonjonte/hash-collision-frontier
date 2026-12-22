@@ -10,6 +10,7 @@
 
 | I want to... | Tool | Example Command |
 |---|---|---|
+| Verify 8 `FREE-CV` `BLAKE3-r3` full-512b Goldzweig-identity twins (`SHIFT_4` + 7 new `b0=0` twins) & certify 11 Rung-2/3 `drat-trim` real-`IV[5]` / `65,535`-support UNSAT walls | [`blake3_r3_shorter_auditor.py`](blake3_r3_shorter_auditor.py) | `python3 tools/blake3_r3_shorter_auditor.py --self-test` (or `--audit-drat --drat-dir /tmp/drat`) |
 | Prove `BLAKE3` / `BLAKE2s` `xdp^+` differential lower bounds (`W <= K` or `W = inf`) | [`blake3_arx_sat.py`](blake3_arx_sat.py) | `python3 tools/blake3_arx_sat.py --cipher blake3 --half-rounds 6 --iv fixed --target folded --active-words 13 --msb-only --free-r0 --max-w 128 --drat-out /tmp/b3.drat` |
 | Certify concrete-pair `BLAKE3` single-`G` or joint `G_5 × G_7` folded-collision floors | [`blake3_arx_sat.py`](blake3_arx_sat.py) | `python3 tools/blake3_arx_sat.py --g-audit g5g7-2r-floor --delta 16 --dc3 -0x00100001 --dc11 0x00100001 --max-hw 0 --drat-out /tmp/g5g7.drat` |
 | Prove concrete-pair signed-modular NAF schedule optima (`SHA-256` & `SHA-512`) or `SHA256-r40` `L = 9` tail walls | [`sha2_naf_schedule_sat.py`](sha2_naf_schedule_sat.py) | `python3 tools/sha2_naf_schedule_sat.py --r40-L9-bit 31 --drat-out /tmp/r40_b31.drat` |
