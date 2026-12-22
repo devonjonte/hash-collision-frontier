@@ -28,8 +28,8 @@ where $\varepsilon = \mathbb{E}[\max(2^{-(n-1)}, C_1 + 2^{-\rho}, \dots, C_U + 2
 | **SLINCS-128 Core** $[8,8,14](16,11)$ ($q_s{=}10^9$, $U{=}10^{15}$) | $2^{-143.5}$ | $2^{-127.0}$ | **`127.0 b`** | **`61.7 b`** |
 | **SLINCS-128** $[8](16,8)$ ($q_s{=}1$, $U{=}10^{15}$) | $2^{-136.0}$ | $2^{-127.0}$ | **`127.0 b`** | **`61.7 b`** |
 | **SLINCS-128** $[19,11](16,8)$ 100%-amnesia fail-soft ($q_s{=}10^9$, $U{=}1$ / $10^{15}$) | $2^{-95.7}$ | $2^{-95.7}$ / $2^{-86.4}$ | `95.7 b` / `86.4 b` | `46.9 b` / `42.2 b` |
-| **SLINCS-144 Core** $[8,8,14](16,12)$ ($q_s{=}10^9$, $U{=}10^{15}$) | $2^{-159.4}$ | $2^{-143.0}$ | **`143.0 b`** | **`69.7 b`** |
-| **SLINCS-160 Core** $[8,8,14](16,13)$ ($q_s{=}10^9$, $U{=}10^{15}$) | $2^{-175.4}$ | $2^{-159.0}$ | **`159.0 b`** | **`77.7 b`** |
+| **SLINCS-144 Core** $[8,8,14](18,11)$ ($q_s{=}10^9$, $U{=}10^{15}$) | $2^{-159.5}$ | $2^{-143.0}$ | **`143.0 b`** | **`69.7 b`** |
+| **SLINCS-160 Core** $[8,8,14](18,12)$ ($q_s{=}10^9$, $U{=}10^{15}$) | $2^{-177.5}$ | $2^{-159.0}$ | **`159.0 b`** | **`77.7 b`** |
 
 **Operational pitfalls (`Note 000011`, Ch. 13 & App. J):** Reusing one secret seed across two different tree prunings breaks a shared top-layer OTS leaf in median $2^{29}$ hashes (~20 sigs each), and two signers searching `WOTS+C` counters in different orders break a shared key in median $2^{39}$–$2^{42}$ hashes (~14 sigs each). `SLINCS` eliminates both classes by using deterministic counter-free `WOTS-MT` and isolating distinct `shape4` configurations under `0xE:4 / 0xE:1 / 0xE:0` `master_seed` derivation.
 
