@@ -327,14 +327,72 @@ def audit_sat(drat_dir: str | None = None, variant: str = "mix64") -> None:
         print(f"SLINCS-vNext\t{tag_u}\tUNSAT\ts VERIFIED\t{dt_u:.2f}\tpython3 tools/mix64_blake3_auditor.py --audit-sat{cmd_sfx} --drat-dir /tmp/drat")
 
 
+def gf2_nullspace(rows: list[int], ncols: int) -> list[int]:
+    """Exact GF(2) nullspace basis of a binary matrix with `ncols` columns."""
+    pivots: dict[int, int] = {}
+    for r in rows:
+        x = r
+        while x:
+            b = x.bit_length() - 1
+            if b in pivots:
+                x ^= pivots[b]
+            else:
+                pivots[b] = x
+                break
+    for b in sorted(pivots.keys()):
+        for ob in list(pivots.keys()):
+            if ob != b and ((pivots[ob] >> b) & 1):
+                pivots[ob] ^= pivots[b]
+    free = [c for c in range(ncols) if c not in pivots]
+    basis = []
+    for fc in free:
+        v = 1 << fc
+        for pb, row in pivots.items():
+            if (row >> fc) & 1:
+                v |= 1 << pb
+        basis.append(v)
+    return basis
+
+
+def audit_ker(verbose: bool = True) -> None:
+    """Exact GF(2) byte-plane ker(R0_Col) census for Mix64* across SLINCS arities (36/40/60 B)."""
+    eqs = mix64_byte_eqs("mix64star")
+    for ab, exp_min_words, exp_min_bytes in ((36, 7, 16), (40, 5, 12)):
+        rows = [sum(1 << i for i in eqs[j] if i < ab) for j in range(32)]
+        basis = gf2_nullspace(rows, ab)
+        assert len(basis) == ab - 32
+        diag_masks = [sum(1 << i for i in eqs[j] if i < ab) for j in range(32, 64)]
+        best = (99, 99)
+        for mask in range(1, 1 << len(basis)):
+            v = 0
+            for k in range(len(basis)):
+                if (mask >> k) & 1:
+                    v ^= basis[k]
+            out_b = [j for j in range(32) if (diag_masks[j] & v).bit_count() & 1]
+            out_w = len({j // 4 for j in out_b})
+            if (out_w, len(out_b)) < best:
+                best = (out_w, len(out_b))
+        assert best == (exp_min_words, exp_min_bytes), f"{ab}B: got {best}, expected {(exp_min_words, exp_min_bytes)}"
+        if verbose:
+            print(f"  [Mix64* ker(R0_Col) {ab} B] dim={len(basis)*8:3d}b | exhaustive min R0_Diag = {best[0]}/8 words ({best[1]} B)")
+    hits_60 = []
+    for j in range(32):
+        e = bytearray(64)
+        e[32 + j] = 1
+        x = mix64star_inverse(bytes(e))
+        if x[60:64] == b"\x00\x00\x00\x00":
+            hits_60.append((8 + j // 4, j % 4))
+    assert hits_60 == [(9, 0), (11, 0), (11, 1), (12, 1)], f"Unexpected 60 B 1-byte hits: {hits_60}"
+    if verbose:
+        print(f"  [Mix64* ker(R0_Col) 60 B] exact 1-byte hits = {[f'm[{w}].b{b}' for w, b in hits_60]} (0 odd-word MSBs)")
+
+
 def self_test() -> None:
     rng = random.Random(20261221)
-    # 1. Bijection & linearity check (10,000 random 64-byte blocks) for BOTH Mix64' & Mix64*
     for _ in range(10000):
         x = rng.randbytes(64)
         assert mix64_inverse(mix64_forward(x)) == x
         assert mix64star_inverse(mix64star_forward(x)) == x
-    # 2. Negative control: confirm Mix64++'s (0, 0, 0, v||v) exact 64-bit fixed point (Jason Hadler break)
     fp = b"\x00" * 48 + b"\xde\xad\xbe\xef\xca\xfe\xba\xbe" * 2
     assert mix64pp_broken_forward(fp) == fp
     assert mix64star_forward(fp)[:32] != b"\x00" * 32
@@ -348,21 +406,25 @@ def self_test() -> None:
                 exp = 0x5A if pos in eqs[j] else 0x00
                 assert out[j] == exp, f"{var} basis mismatch at in={pos}, out={j}"
         audit_ranks(verbose=False, variant=var)
-    print("tools/mix64_blake3_auditor.py: ALL SELF-TESTS PASSED (Mix64' + Mix64*: 20,000 bijections, 128/128 basis eqs, 18/18 exact GF(2) ranks, 4/4 R0_Col cols, hi2child 256/256, Mix64++ fixed-point negative control confirmed)!")
+    audit_ker(verbose=False)
+    print("tools/mix64_blake3_auditor.py: ALL SELF-TESTS PASSED (Mix64' + Mix64*: 20,000 bijections, 128/128 basis eqs, 18/18 exact GF(2) ranks, ker(R0_Col) 36/40/60 B census, 4/4 R0_Col cols, hi2child 256/256, Mix64++ fixed-point negative control confirmed)!")
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Mix64' / Mix64* GF(2) rank & 7-round BLAKE3 SAT auditor")
+    ap = argparse.ArgumentParser(description="Mix64' / Mix64* GF(2) rank, ker(R0_Col), & 7-round BLAKE3 SAT auditor")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--audit-ranks", action="store_true")
+    ap.add_argument("--audit-ker", action="store_true")
     ap.add_argument("--audit-sat", action="store_true")
     ap.add_argument("--variant", choices=["mix64", "mix64star"], default="mix64")
     ap.add_argument("--drat-dir", default=None)
     args = ap.parse_args()
-    if args.self_test or not (args.audit_ranks or args.audit_sat):
+    if args.self_test or not (args.audit_ranks or args.audit_ker or args.audit_sat):
         self_test()
     if args.audit_ranks:
         audit_ranks(verbose=True, variant=args.variant)
+    if args.audit_ker:
+        audit_ker(verbose=True)
     if args.audit_sat:
         audit_sat(drat_dir=args.drat_dir, variant=args.variant)
 

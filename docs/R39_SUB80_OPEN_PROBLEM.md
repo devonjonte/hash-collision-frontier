@@ -83,3 +83,19 @@ Formalized in pure-kernel Lean 4 (`Sha256R39ModeCAndStep17Barriers.lean`):
 ![Dual-Wavefront Disagreement Map](figures/keratoconus_aberration_topography.png)
 
 *(Top row: 2D `wfA ⊕ wfB` disagreement map between two fast `~1 s` relaxed half-solves — one dropping `M9`, one dropping `QE` — showing calm exterior registers in blue vs. the active pinch point on `EL11, EL10, EL9, W16L` in red/orange, which directly motivated `e09` exterior-only soft phases. Bottom row: polar `(round, bit mod 32)` "keratoconus" view used strictly as an intuitive visual metaphor for inspecting where the two half-solutions collide.)*
+
+---
+
+## 5. Dec 22, 2026 Breakthrough on Escape Door 2: Non-Minimal Bit-13 `(1, 1, 1)` `< 78 g` Crowns (`0x01083801`) & Cap-Only `A11L == A11R` / `MUS` Barriers
+
+Reproducible verifier: `python3 tools/sha256_r39_sub80_nonmin_auditor.py --self-test` (and `--audit-sat`).
+
+1. **Why min-NAF `hw(xE17) = 5` crowns (`0x01084801`) failed 1-bit `xE16`:** Exhaustive search over all `15,360` `b = 31` `Z_0` Row-20 `D` values showed **0 / 1,768** min-NAF `< 81.4 g` crowns achieve `hw(xE16) = 1`, because Step-19 `S1(y ^ Y0) - S1(y)` forces `±0x2000` (bit 13), which `0x01084801` omits (`xE16 = 0x2200`).
+2. **Non-minimal bit-13 expansions (`hw(xE17) <= 7`) unlock 10 brand-new `< 80.00 g` FULL `(1, 1, 1)` sparse-spine crowns:**
+   - **Headline target — `xE17 = 0x01083801` (`hw17 = 6`, `Row20_mult = 112`, exact `(1, 1, 1)` spine `(xE16 = 0x200, xE15 = 0x20000000, xE14 = 0x20)`):**
+     - Independently verified on unmodified FIPS 180-4 SHA-256 (`tools/sha2_tail_auditor.py:causal_verify_core`): **`R18(xi=0) = 32/2,097,152 (2^-16.000)`**, **`R19 = 36/131,072 (2^-11.830)`**, **`R20 = 4/294,912 (2^-16.170)`** → **joint `R18..20 = 2^-44.000`** (`+4.16 b` over `KAT190324`'s `2^-48.16`), `Steps 21..25 = 18/262,144`, **projected `~77.7 g`** (`-4.2 g` below `KAT190324` `81.901 g`, `-2.3 g` below `80.00 g`).
+     - Concrete verified **21-round (`Steps 18..38`) full-schedule FIPS 180-4 collision witness** locked in `tools/sha256_r39_sub80_nonmin_auditor.py` (`W01083801_*`, Step-38 digest `0xeab0a708 0xe74368fb 0xe2fe2c3d 0x73ed3203...`).
+3. **Exact Steps `9..17` `mod_naf == 0` `M9`-valid Core Audit & New Barriers:**
+   - **Certified refutation (`drat-trim s VERIFIED`, `0.30 s`):** `sha256_r39_01063801_katA_freeE_core` proves `KAT190324`'s fixed `A14..A17` cannot host the `(1, 1, 1)` `0x01063801` crown even with ALL `~110` common bits of `E14..E17` and ALL schedule words `W12, W16, W17` free.
+   - **Deterministic Step-15 cap-only invariant `A11L == A11R`:** `A11 = E15 - A15 + S0(A14) + maj(A14, A13, A12)` depends strictly on `(A14..A17, E15..E17)` (zero `W16/W17/E14` needed); caps violating `A11L == A11R` refute `R15..R17 + S1..S2` in `0.004 s`.
+   - **Exact 6-equation MUS `{R9, R13, R14, R16, R17, S2}`:** On mined `A11L == A11R ∧ hw(xE14) == 1 ∧ hw(xA12) <= 5` caps of `0x01083801`, `~30%` pass this MUS, `401/402` refute full Steps `9..17` (`0.72 s` med), and one survivor (`hwA12=5, nwA10=10, hwA13=16, nwE13=7`) survived 36 free-`W17L` Kissat/CaDiCaL workers for 60 s (`0` UNSATs) while refuting 30/30 `TOP`-sampled `W17L`s. **Joint unpinned `0x01083801` (`ALL A+E common bits free`) remains OPEN** — the sharpest known `< 78 g` target for Escape Door 1 + Escape Door 2 combined!

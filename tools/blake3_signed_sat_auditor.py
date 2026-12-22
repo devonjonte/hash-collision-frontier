@@ -156,7 +156,7 @@ def build_blake3_signed_cnf(hr, free_cv=False, fold_out=True, r0_free=False, fre
     return cnf, cb
 
 
-def _add_b3_block(cnf, cv_in, m, hr, out_zero=False):
+def _add_b3_block(cnf, cv_in, m, hr, out_zero=False, exempt_hr=0):
     z = (cnf.F, cnf.F)
     s = list(cv_in) + [z] * 8
     cb, cm = [], list(m)
@@ -179,11 +179,12 @@ def _add_b3_block(cnf, cv_in, m, hr, out_zero=False):
             c2 = new_st(cnf); c_addxor(cnf, c1, d2, c2)
             x4 = new_st(cnf); c_addxor(cnf, b1, c2, x4)
             b2 = new_st(cnf); c_rotr(cnf, x4, b2)
-            for u, v, w in ((s[id_], a1, x1), (s[ib], c1, x2), (d1, a2, x3), (b1, c2, x4)):
-                b = cnf.new()
-                cnf.add([-u[0], b]); cnf.add([-v[0], b]); cnf.add([-w[0], b])
-                cnf.add([-b, u[0], v[0], w[0]])
-                cb.append(b)
+            if h >= exempt_hr:
+                for u, v, w in ((s[id_], a1, x1), (s[ib], c1, x2), (d1, a2, x3), (b1, c2, x4)):
+                    b = cnf.new()
+                    cnf.add([-u[0], b]); cnf.add([-v[0], b]); cnf.add([-w[0], b])
+                    cnf.add([-b, u[0], v[0], w[0]])
+                    cb.append(b)
             s[ia], s[ib], s[ic], s[id_] = a2, b2, c2, d2
         if h % 2 == 1:
             cm = [cm[p] for p in PERM]
@@ -196,6 +197,76 @@ def _add_b3_block(cnf, cv_in, m, hr, out_zero=False):
         cnf.add([-b, s[i][0], s[i + 8][0], o[0]])
         cb.append(b); cv_out.append(o)
     return cv_out, cb
+
+
+def _c_or(cnf, lits, out):
+    for lit in lits:
+        cnf.add([-lit, out])
+    cnf.add([-out] + list(lits))
+
+
+def _c_xor_exact(cnf, a, b, o):
+    cnf.add([-a, -b, -o]); cnf.add([-a, b, o]); cnf.add([a, -b, o]); cnf.add([a, b, -o])
+
+
+def _c_xor_sound(cnf, a, b, o):
+    cnf.add([a, b, -o]); cnf.add([a, -b, o]); cnf.add([-a, b, o])
+
+
+def _mix64star_lane_xor(cnf, lanes, exact):
+    xf = _c_xor_exact if exact else _c_xor_sound
+    cur = lanes[0]
+    for nxt in lanes[1:]:
+        out = [cnf.new() for _ in range(16)]
+        for i in range(16):
+            xf(cnf, cur[i], nxt[i], out[i])
+        cur = out
+    return cur
+
+
+def _rotl_b(lane, s):
+    s %= 16
+    return lane[16 - s :] + lane[: 16 - s] if s else list(lane)
+
+
+def encode_mix64star_3state(cnf, nbytes):
+    """Exact 100%-sound byte-plane (nz_lo, b7) -> 32-bit 3-state encoding of Mix64*."""
+    in_lo = [cnf.new() if j < nbytes else cnf.F for j in range(64)]
+    in_b7 = [cnf.new() if j < nbytes else cnf.F for j in range(64)]
+    cnf.add([v for v in in_lo[:nbytes] + in_b7[:nbytes]])
+
+    def run_mix(arr, exact):
+        c0, c1, c2, c3 = arr[0:16], arr[16:32], arr[32:48], arr[48:64]
+        a2 = _mix64star_lane_xor(cnf, [c2, c0, _rotl_b(c1, 4), _rotl_b(c1, 1)], exact)
+        a3 = _mix64star_lane_xor(cnf, [c3, _rotl_b(c0, 8), c1], exact)
+        a0 = _mix64star_lane_xor(cnf, [c0, _rotl_b(a2, 6), _rotl_b(a2, 13), _rotl_b(a2, 15),
+                                       _rotl_b(a3, 7), _rotl_b(a3, 11), _rotl_b(a3, 15)], exact)
+        a1 = _mix64star_lane_xor(cnf, [c1, _rotl_b(a2, 4), _rotl_b(a2, 12),
+                                       _rotl_b(a3, 1), _rotl_b(a3, 5), _rotl_b(a3, 10)], exact)
+        return a0 + a1 + a2 + a3
+
+    out_b7 = run_mix(in_b7, exact=True)
+    out_lo = run_mix(in_lo, exact=False)
+    m = []
+    for w in range(16):
+        b = 4 * w
+        p0, p1 = cnf.new(), cnf.new()
+        _c_or(cnf, [out_lo[b], out_b7[b], out_lo[b + 1], out_b7[b + 1],
+                    out_lo[b + 2], out_b7[b + 2], out_lo[b + 3]], p0)
+        cnf.add([-p1, -p0]); cnf.add([-p1, out_b7[b + 3]]); cnf.add([p0, -out_b7[b + 3], p1])
+        m.append((p0, p1))
+    return m
+
+
+def build_mix64star_signed_cnf(nbytes, n_out_words, hr, k_unsat, exempt_hr=0):
+    cnf = sc.CNF()
+    z = (cnf.F, cnf.F)
+    m = encode_mix64star_3state(cnf, nbytes)
+    cv_out, cb = _add_b3_block(cnf, [z] * 8, m, hr, out_zero=False, exempt_hr=exempt_hr)
+    for i in range(n_out_words):
+        cnf.add([-cv_out[i][0]]); cnf.add([-cv_out[i][1]])
+    cnf.at_most_k(cb, k_unsat)
+    return cnf
 
 
 def build_vnext_signed_cnf(kind, hr, k_unsat):
@@ -252,7 +323,9 @@ def self_test():
     assert len(cb) == 72 and cnf.nv > 100
     c_p2 = build_vnext_signed_cnf("pack2_n128", 6, 17)
     assert c_p2.nv > 100
-    print("[self-test] blake3_signed_sat_auditor.py OK (5-bit exhaustive 3-state ADD==adp^xor + ROTR + vNext/multi-block CNF builders verified)")
+    c_m64 = build_mix64star_signed_cnf(32, 4, 8, 15, exempt_hr=2)
+    assert c_m64.nv > 500
+    print("[self-test] blake3_signed_sat_auditor.py OK (5-bit exhaustive 3-state ADD==adp^xor + ROTR + vNext/Mix64* byte-plane CNF builders verified)")
 
 
 def main():
@@ -262,11 +335,44 @@ def main():
     ap.add_argument("--audit-r0free", action="store_true", help="Rung-2 R0-exempt-only bounds (incl. free d_blen/d_flags/d_ctr)")
     ap.add_argument("--audit-r1col-free", action="store_true", help="Rung-2 R0+R1_Col-exempt bounds (POSTMORTEM Rule #3, incl. free meta)")
     ap.add_argument("--audit-vnext", action="store_true", help="Rung-1 r0-charged 2-block, Merkle, & SLINCS Pack bounds")
+    ap.add_argument("--audit-mix64star", action="store_true", help="Exact byte-plane 3-state signed-modular bounds for Mix64* (R0-free, R0+R1_Col-free, & 4r full)")
     sc.add_solver_args(ap, default_tlim=65)
     ap.add_argument("--drat-dir", default=None)
     args = ap.parse_args()
-    if args.self_test or (not args.audit and not args.audit_r0free and not args.audit_r1col_free and not args.audit_vnext):
+    if args.self_test or not (args.audit or args.audit_r0free or args.audit_r1col_free or args.audit_vnext or args.audit_mix64star):
         self_test()
+    if args.audit_mix64star:
+        if args.drat_dir:
+            os.makedirs(args.drat_dir, exist_ok=True)
+        for name, nb, now, hr, ex, k_unsat in [
+            ("mix64star_1c_n128_3p0r_r0free_le_10",  16, 4, 6, 2, 10),
+            ("mix64star_2c_n128_3p0r_r0free_le_7",   32, 4, 6, 2,  7),
+            ("mix64star_4c_n128_3p0r_r0free_le_4",   64, 4, 6, 2,  4),
+            ("mix64star_1c_n128_3p5r_r0free_le_15",  16, 4, 7, 2, 15),
+            ("mix64star_2c_n128_3p5r_r0free_le_12",  32, 4, 7, 2, 12),
+            ("mix64star_4c_n128_3p5r_r0free_le_9",   64, 4, 7, 2,  9),
+            ("mix64star_1c_n128_4p0r_r0free_le_18",  16, 4, 8, 2, 18),
+            ("mix64star_2c_n128_4p0r_r0free_le_15",  32, 4, 8, 2, 15),
+            ("mix64star_4c_n128_4p0r_r0free_le_14",  64, 4, 8, 2, 14),
+            ("mix64star_1c_n128_3p5r_r1cfree_le_9",  16, 4, 7, 3,  9),
+            ("mix64star_2c_n128_3p5r_r1cfree_le_6",  32, 4, 7, 3,  6),
+            ("mix64star_4c_n128_3p5r_r1cfree_le_3",  64, 4, 7, 3,  3),
+            ("mix64star_1c_n128_4p0r_r1cfree_le_12", 16, 4, 8, 3, 12),
+            ("mix64star_2c_n128_4p0r_r1cfree_le_10", 32, 4, 8, 3, 10),
+            ("mix64star_4c_n128_4p0r_r1cfree_le_7",  64, 4, 8, 3,  7),
+            ("mix64star_1c_n128_4p0r_full_le_29",    16, 4, 8, 0, 29),
+            ("mix64star_2c_n128_4p0r_full_le_21",    32, 4, 8, 0, 21),
+            ("mix64star_3c_n160_4p0r_full_le_19",    60, 5, 8, 0, 19),
+            ("mix64star_4c_n128_4p0r_full_le_19",    64, 4, 8, 0, 19),
+        ]:
+            cnf = build_mix64star_signed_cnf(nb, now, hr, k_unsat, exempt_hr=ex)
+            dp = os.path.join(args.drat_dir, f"{name}.drat") if args.drat_dir else None
+            st = sc.solve_and_certify(cnf, name, solver=args.solver, drat_out=dp,
+                                      drat_trim=args.drat_trim, quiet=True, tlim=args.tlim)
+            assert st == "UNSAT", f"{name} returned {st}"
+            tag = "s VERIFIED" if dp else "no drat-trim"
+            rung = "Rung-1 r0_charged" if ex == 0 else ("Rung-2 R0-exempt" if ex == 2 else "Rung-2 R0+R1_Col-exempt")
+            print(f"  [{name:42s}] UNSAT ({tag}; {rung} min non-MSB adp^xor >= {k_unsat + 1} bits)")
     if args.audit_r1col_free:
         if args.drat_dir:
             os.makedirs(args.drat_dir, exist_ok=True)

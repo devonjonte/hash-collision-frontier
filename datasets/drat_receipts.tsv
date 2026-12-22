@@ -254,3 +254,26 @@ SLINCS-vNext	slincs_mix64star_2child_n160_r7_activeG_le_19_Rung2	UNSAT	s VERIFIE
 SLINCS-vNext	slincs_mix64star_3child_n144_r7_activeG_le_14_Rung2	UNSAT	s VERIFIED	0.16	python3 tools/mix64_blake3_auditor.py --audit-sat --variant mix64star --drat-dir /tmp/drat
 SLINCS-vNext	slincs_mix64star_3child_n160_r7_activeG_le_14_Rung2	UNSAT	s VERIFIED	0.17	python3 tools/mix64_blake3_auditor.py --audit-sat --variant mix64star --drat-dir /tmp/drat
 SLINCS-vNext	slincs_mix64star_4child_n128_r7_activeG_le_14_Rung2	UNSAT	s VERIFIED	0.23	python3 tools/mix64_blake3_auditor.py --audit-sat --variant mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_1c_n128_3p0r_r0free_le_10_Rung2	UNSAT	s VERIFIED	0.45	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_2c_n128_3p0r_r0free_le_7_Rung2	UNSAT	s VERIFIED	0.65	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_4c_n128_3p0r_r0free_le_4_Rung2	UNSAT	s VERIFIED	0.16	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_1c_n128_3p5r_r0free_le_15_Rung2	UNSAT	s VERIFIED	1.96	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_2c_n128_3p5r_r0free_le_12_Rung2	UNSAT	s VERIFIED	8.61	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_4c_n128_3p5r_r0free_le_9_Rung2	UNSAT	s VERIFIED	1.26	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_1c_n128_4p0r_r0free_le_18_Rung2	UNSAT	s VERIFIED	3.60	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_2c_n128_4p0r_r0free_le_15_Rung2	UNSAT	s VERIFIED	24.35	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_4c_n128_4p0r_r0free_le_14_Rung2	UNSAT	s VERIFIED	19.05	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_1c_n128_3p5r_r1cfree_le_9_Rung2	UNSAT	s VERIFIED	0.25	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_2c_n128_3p5r_r1cfree_le_6_Rung2	UNSAT	s VERIFIED	0.27	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_4c_n128_3p5r_r1cfree_le_3_Rung2	UNSAT	s VERIFIED	0.15	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_1c_n128_4p0r_r1cfree_le_12_Rung2	UNSAT	s VERIFIED	0.51	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_2c_n128_4p0r_r1cfree_le_10_Rung2	UNSAT	s VERIFIED	3.56	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_4c_n128_4p0r_r1cfree_le_7_Rung2	UNSAT	s VERIFIED	0.92	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_1c_n128_4p0r_full_le_29_Rung1	UNSAT	s VERIFIED	28.51	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_2c_n128_4p0r_full_le_21_Rung1	UNSAT	s VERIFIED	47.39	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_3c_n160_4p0r_full_le_19_Rung1	UNSAT	s VERIFIED	15.38	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+SLINCS-vNext	mix64star_4c_n128_4p0r_full_le_19_Rung1	UNSAT	s VERIFIED	19.78	python3 tools/blake3_signed_sat_auditor.py --audit-mix64star --drat-dir /tmp/drat
+BLAKE3-r2.5	blake3_wallen_0p5r_fold_le_3	UNSAT	s VERIFIED	0.06	python3 tools/blake3_wallen_linear_auditor.py --audit --drat-dir /tmp/drat
+BLAKE3-r2.5	blake3_wallen_0p5r_a0only_le_15	UNSAT	s VERIFIED	0.25	python3 tools/blake3_wallen_linear_auditor.py --audit --drat-dir /tmp/drat
+BLAKE3-r2.5	blake3_wallen_1p0r_fold_le_9	UNSAT	s VERIFIED	29.65	python3 tools/blake3_wallen_linear_auditor.py --audit --drat-dir /tmp/drat
+SHA256-r39	sha256_r39_01063801_katA_freeE_core	UNSAT	s VERIFIED	0.30	python3 tools/sha256_r39_sub80_nonmin_auditor.py --audit-sat --drat-dir /tmp/drat

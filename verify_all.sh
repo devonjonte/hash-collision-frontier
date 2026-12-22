@@ -66,6 +66,7 @@ python3 "$ROOT/tools/blake3_r4_weakness_auditor.py" --self-test
 python3 "$ROOT/tools/blake3_multiblock_chaining_auditor.py" --self-test
 python3 "$ROOT/tools/blake3_signed_naf_auditor.py" --self-test
 python3 "$ROOT/tools/blake3_signed_sat_auditor.py" --self-test
+python3 "$ROOT/tools/blake3_wallen_linear_auditor.py" --self-test
 python3 "$ROOT/tools/mix64_blake3_auditor.py" --self-test
 python3 "$ROOT/tools/keccak_door3_rot24_auditor.py" --self-test
 python3 "$ROOT/tools/slincs_vnext_ref_audit.py" --self-test
@@ -74,6 +75,7 @@ python3 "$ROOT/tools/sha2_naf_schedule_sat.py" --self-test
 python3 "$ROOT/tools/sha2_tail_auditor.py" --self-test
 python3 "$ROOT/tools/sha2_domino_solver.py" --self-test
 python3 "$ROOT/tools/sha256_r39_sub80_barriers_auditor.py" --self-test
+python3 "$ROOT/tools/sha256_r39_sub80_nonmin_auditor.py" --self-test
 python3 "$ROOT/tools/sha3_w_inf_auditor.py" --self-test
 python3 "$ROOT/tools/sha3_bilinear_connector.py" --self-test
 
