@@ -60,6 +60,7 @@ echo "=== 2. Running tool KAT, truth-table, & solver self-tests ==="
 python3 "$ROOT/tools/_sat_core.py"
 python3 "$ROOT/tools/audit_omergoldz_blake3_r3.py"
 python3 "$ROOT/tools/blake3_r3_shorter_auditor.py" --self-test
+python3 "$ROOT/tools/qrom_bounds_auditor.py" --self-test
 python3 "$ROOT/tools/blake3_arx_sat.py" --self-test
 python3 "$ROOT/tools/blake3_r2r3_decoupled_solver.py" --self-test
 python3 "$ROOT/tools/blake3_r4_defensive_audit.py" --self-test
