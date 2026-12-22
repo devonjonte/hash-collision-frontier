@@ -22,7 +22,7 @@ if [[ ${1:-} == --board ]]; then
     "$ROOT/proofs/Keccak.lean" > "$LEAN_PATH/Keccak.lean"
   "$LEAN" -j1 -R "$LEAN_PATH" -o "$LEAN_PATH/Keccak.olean" "$LEAN_PATH/Keccak.lean"
 else
-  mods+=(Keccak Chi5DerivativeLinearization Sha2DoubleClaw SlhDsaAttacks Blake3R4Weaknesses BigThreeSafety UnifiedCryptanalysisTheory Wave3SymmetricBarriers)
+  mods+=(Keccak Chi5DerivativeLinearization Sha2DoubleClaw SlhDsaAttacks Blake3R4Weaknesses BigThreeSafety UnifiedCryptanalysisTheory Wave3SymmetricBarriers KeccakDoor3Universal)
   mods+=(Blake3FoldAndParityObstructions Blake3R2MsbEraserAndFactP Blake3ArxC3Algebra Blake3R3RotSlideAndSignLaws)
   mods+=(Sha256ExpansionBijectionAndExtensionBarriers Sha2WeirdTransformationsAndClaws Sha256KShiftSameCVBarriers Sha256RotationEquivarianceAndBidirectionalInvariants Gc2BitSound Sha256QuotientAndGaugeBijection Sha256R40QuotientAndObstructions Sha256NoetherMod15 Sha256R39Q2bAlgebra Sha256R39SuperconductorBit13AndD11 Sha256R39M9AdjointAndE8HyperAlgebra Sha256R39ModeCAndStep17Barriers)
 fi

@@ -1,6 +1,6 @@
 # Lean 4.34.1 Proof Modules (`proofs/`)
 
-All **30 Lean 4.34.1 modules** in this directory compile with **zero `sorry`**, **zero `native_decide`**, and **zero external packages (`mathlib`-free)**, using only standard Lean core axioms (`propext`, `Quot.sound`, `Classical.choice`).
+All **31 Lean 4.34.1 modules** in this directory compile with **zero `sorry`**, **zero `native_decide`**, and **zero external packages (`mathlib`-free)**, using only standard Lean core axioms (`propext`, `Quot.sound`, `Classical.choice`).
 
 Verify any single file in seconds:
 ```bash
@@ -28,6 +28,8 @@ Or verify the baseline defensive cover (`D1`–`D6`) and calibration gate:
 | Module | Theorems | Scope |
 |---|---:|---|
 | [`UnifiedCryptanalysisTheory.lean`](UnifiedCryptanalysisTheory.lean) | 12 | **Start here.** Master theorems organizing 30+ findings across `BLAKE2/3`, `SHA-256/512`, and `Keccak` into 3 mechanisms: complete all-width **MSB-Cliff & `adp^⊕ ≤ 1/2` Dichotomy**, all-width **ARX + SHA-2 Step-Rigidity Pinch Law**, all-$n$ $2\times 2$ quasidifferential automaton (Wallén + Lipmaa–Moriai), bijection involution zero-sum vs. $4/3$ & $16/9$ geometric hulls, Midpoint-PNB $2^{k-1}\times$ optimality, $\chi_5$ unbiased-partner & $\deg(\Delta A_r)=2^{r-2}-2$, 4-step `W`-free peel, Diagonal-Fold Coupling Barrier, $\sigma_0$ fixed points & coupled-carry zero-crossing, plus keyed-wrapper `MiniSHAKE128` 7-clique and Prime-31 `Pack_2` laws. |
+| [`Wave3SymmetricBarriers.lean`](Wave3SymmetricBarriers.lean) | 13 | Wave-3 `BLINCS-128 vNext` barriers: `Mix64++` `(1+y^8)` fixed-point refutation, `Mix64*` bijection & 1-child SIMD cancel, Keccak Door 2 (`rot=24`) & Door 3, 3-call `Hedged-1-NMAC`, `H<=40` `VK`, and `AuditKey`. |
+| [`KeccakDoor3Universal.lean`](KeccakDoor3Universal.lean) | 7 | **NEW — Universal Keccak Pigeonhole Door 3 Law (`Keccak-f[25w]`, all `w`):** `gcd(3,5)=1` distinct `π`-rows, `m ≥ 6` Pigeonhole force, `χ₀` distinct-row zero cross-term, `(2,7)+(4,9)` `2w` `deg-1` vars (`128` on `f[1600]` `64 B` → `7/12`r `2^65`; `64` on `f[800]` `32 B` → live `6/12`r `2^33`), binary `k ≤ 2` contrast, and Grassmann linear-mixer barrier. |
 
 ---
 

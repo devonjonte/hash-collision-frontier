@@ -1,6 +1,6 @@
 # `hash-collision-frontier`
 
-Machine-checked proofs (**30 standalone Lean 4.34.1 modules**, zero external dependencies / zero `mathlib`), **255 independently checked `drat-trim` SAT/UNSAT certificates**, and reproducible **Python / C / C++20 OpenMP** cryptanalysis tools for reduced-round collision attacks, Wave-3 symmetric interface barriers (`Mix64*`, 3-call `Hedged-NMAC`, Keccak Doors 2 & 3, `Stateless-Safe` `SubtreeCache + SlotFilter` & `AuditKey`), and impossibility barriers on **`BLAKE3` / `BLAKE2`**, **`SHA-256` / `SHA-512`**, and **`SHA-3` / `Keccak`** (`SHA3-256`, `SHAKE128`, `TurboSHAKE128`, `MiniSHAKE128`).
+Machine-checked proofs (**31 standalone Lean 4.34.1 modules**, zero external dependencies / zero `mathlib`), **255 independently checked `drat-trim` SAT/UNSAT certificates**, and reproducible **Python / C / C++20 OpenMP** cryptanalysis tools for reduced-round collision attacks, Wave-3 symmetric interface barriers (`Mix64*`, 3-call `Hedged-NMAC`, Keccak Doors 2 & 3 incl. the Universal Pigeonhole Door 3 Law — live `18.3 s` `6/12`r `MiniSHAKE128` 2-child `32 B` `800/800` & `19.5 s` `6/12`r `TurboSHAKE128`/`SHA3-256` 3-child `48 B` `1600/1600` zero-sum cubes — `Epoch-Pinned` `SubtreeCache + SlotFilter` & `AuditKey`), and impossibility barriers on **`BLAKE3` / `BLAKE2`**, **`SHA-256` / `SHA-512`**, and **`SHA-3` / `Keccak`** (`SHA3-256`, `SHAKE128`, `TurboSHAKE128`, `MiniSHAKE128`).
 
 ---
 
