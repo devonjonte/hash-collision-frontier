@@ -1,6 +1,6 @@
 # `hash-collision-frontier`
 
-Machine-checked proofs (**29 standalone Lean 4.34.1 modules**, zero external dependencies / zero `mathlib`), **255 independently checked `drat-trim` SAT/UNSAT certificates**, and reproducible **Python / C / C++20 OpenMP** cryptanalysis tools for reduced-round collision attacks, Wave-3 symmetric interface barriers (`Mix64*`, 3-call `Hedged-NMAC`, Keccak Doors 2 & 3, `Stateless-Safe` `SubtreeCache + SlotFilter` & `AuditKey`), and impossibility barriers on **`BLAKE3` / `BLAKE2`**, **`SHA-256` / `SHA-512`**, and **`SHA-3` / `Keccak`** (`SHA3-256`, `SHAKE128`, `TurboSHAKE128`, `MiniSHAKE128`).
+Machine-checked proofs (**30 standalone Lean 4.34.1 modules**, zero external dependencies / zero `mathlib`), **255 independently checked `drat-trim` SAT/UNSAT certificates**, and reproducible **Python / C / C++20 OpenMP** cryptanalysis tools for reduced-round collision attacks, Wave-3 symmetric interface barriers (`Mix64*`, 3-call `Hedged-NMAC`, Keccak Doors 2 & 3, `Stateless-Safe` `SubtreeCache + SlotFilter` & `AuditKey`), and impossibility barriers on **`BLAKE3` / `BLAKE2`**, **`SHA-256` / `SHA-512`**, and **`SHA-3` / `Keccak`** (`SHA3-256`, `SHAKE128`, `TurboSHAKE128`, `MiniSHAKE128`).
 
 ---
 
