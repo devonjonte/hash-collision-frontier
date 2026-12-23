@@ -158,6 +158,60 @@ def mix64star_inverse(blk: bytes) -> bytes:
     )
 
 
+def mix64star_712_forward(blk: bytes) -> bytes:
+    """Forward byte-aligned reversed-Feistel Mix64* {7, 12} (16 XORs, 7 XORs on 1-child, [6,5,6,6] 4-ary min weights)."""
+    assert len(blk) == 64
+    c0 = int.from_bytes(blk[0:16], "little")
+    c1 = int.from_bytes(blk[16:32], "little")
+    c2 = int.from_bytes(blk[32:48], "little")
+    c3 = int.from_bytes(blk[48:64], "little")
+    a2 = c2 ^ c0 ^ rotl128(c1, 32) ^ rotl128(c1, 8)
+    a3 = c3 ^ rotl128(c0, 64) ^ c1
+    a0 = (
+        c0
+        ^ rotl128(a2, 48) ^ rotl128(a2, 104) ^ rotl128(a2, 120)
+        ^ rotl128(a3, 56) ^ rotl128(a3, 88) ^ rotl128(a3, 120)
+    )
+    a1 = (
+        c1
+        ^ rotl128(a2, 56) ^ rotl128(a2, 96)
+        ^ rotl128(a3, 8) ^ rotl128(a3, 40) ^ rotl128(a3, 80)
+    )
+    return (
+        a0.to_bytes(16, "little")
+        + a1.to_bytes(16, "little")
+        + a2.to_bytes(16, "little")
+        + a3.to_bytes(16, "little")
+    )
+
+
+def mix64star_712_inverse(blk: bytes) -> bytes:
+    """Exact 4-line Feistel inverse of Mix64* {7, 12} on a 64-byte block."""
+    assert len(blk) == 64
+    a0 = int.from_bytes(blk[0:16], "little")
+    a1 = int.from_bytes(blk[16:32], "little")
+    a2 = int.from_bytes(blk[32:48], "little")
+    a3 = int.from_bytes(blk[48:64], "little")
+    c0 = (
+        a0
+        ^ rotl128(a2, 48) ^ rotl128(a2, 104) ^ rotl128(a2, 120)
+        ^ rotl128(a3, 56) ^ rotl128(a3, 88) ^ rotl128(a3, 120)
+    )
+    c1 = (
+        a1
+        ^ rotl128(a2, 56) ^ rotl128(a2, 96)
+        ^ rotl128(a3, 8) ^ rotl128(a3, 40) ^ rotl128(a3, 80)
+    )
+    c2 = a2 ^ c0 ^ rotl128(c1, 32) ^ rotl128(c1, 8)
+    c3 = a3 ^ rotl128(c0, 64) ^ c1
+    return (
+        c0.to_bytes(16, "little")
+        + c1.to_bytes(16, "little")
+        + c2.to_bytes(16, "little")
+        + c3.to_bytes(16, "little")
+    )
+
+
 def mix64_byte_eqs(variant: str = "mix64") -> list[set[int]]:
     """Exact GF(2) support of each output byte j in 0..63 as a set of input byte indices."""
     def xor_sets(*ss: set[int]) -> set[int]:
@@ -173,7 +227,7 @@ def mix64_byte_eqs(variant: str = "mix64") -> list[set[int]]:
 
     a2 = [xor_sets(c[2][i], c[0][i], rot(c[1], 4)[i], rot(c[1], 1)[i]) for i in range(16)]
     a3 = [xor_sets(c[3][i], rot(c[0], 8)[i], c[1][i]) for i in range(16)]
-    if variant == "mix64star":
+    if variant in ("mix64star", "mix64star_712"):
         a0 = [
             xor_sets(
                 c[0][i],
@@ -182,10 +236,11 @@ def mix64_byte_eqs(variant: str = "mix64") -> list[set[int]]:
             )
             for i in range(16)
         ]
+        s1 = 7 if variant == "mix64star_712" else 4
         a1 = [
             xor_sets(
                 c[1][i],
-                rot(a2, 4)[i], rot(a2, 12)[i],
+                rot(a2, s1)[i], rot(a2, 12)[i],
                 rot(a3, 1)[i], rot(a3, 5)[i], rot(a3, 10)[i],
             )
             for i in range(16)
@@ -235,9 +290,30 @@ SHAPES_MIX64STAR = [
 ]
 
 
+SHAPES_MIX64STAR_712 = [
+    ("1child_n128", 16, 4, 0,   43),
+    ("1child_n144", 18, 5, 0,   43),
+    ("1child_n160", 20, 5, 0,   43),
+    ("2child_n128", 32, 4, 0,   34),
+    ("2child_n144", 36, 5, 32,  25),
+    ("2child_n160", 40, 5, 64,  20),
+    ("3child_n144", 54, 5, 176, 15),
+    ("3child_n160", 60, 5, 224, 15),
+    ("4child_n128", 64, 4, 256, 15),
+]
+
+
+def _shapes_for(variant: str):
+    if variant == "mix64star_712":
+        return SHAPES_MIX64STAR_712
+    if variant == "mix64star":
+        return SHAPES_MIX64STAR
+    return SHAPES
+
+
 def audit_ranks(verbose: bool = True, variant: str = "mix64") -> None:
     eqs = mix64_byte_eqs(variant)
-    shapes = SHAPES_MIX64STAR if variant == "mix64star" else SHAPES
+    shapes = _shapes_for(variant)
     for name, ab, _nw, exp_ker, _exp_g in shapes:
         def mask(s: set[int]) -> int:
             return sum(1 << i for i in s if i < ab)
@@ -253,9 +329,19 @@ def audit_ranks(verbose: bool = True, variant: str = "mix64") -> None:
             assert r_a0 == 128 and r_a1 == 128
         if verbose:
             print(f"  [{variant:9s}] {name:12s} ({ab:2d} B): R0_Col={r_col:3d}b (ker={ker_col:3d}b) | R0_Diag={r_diag:3d}b | a0={r_a0:3d}b, a1={r_a1:3d}b")
-    if variant == "mix64star":
-        min_cols = min(len({j // 8 for j in range(32) if pos in eqs[j]}) for pos in range(64))
-        assert min_cols == 4, f"Expected 4/4 cols on all 64 bytes, got {min_cols}"
+    if variant in ("mix64star", "mix64star_712"):
+        # Note: for any 2-rotation P12 = x^s1 + x^s2 (required for even wt(P12) -> invertible hi2child),
+        # hitting 4/4 R0_Col columns on all 16 bytes of c2 mathematically forces s2 - s1 = 8, which creates
+        # the weight-2 (1+x^8) pos=1 4-ary kernel in {4,12}. {7,12} eliminates that kernel (global min=5)
+        # while keeping 4/4 R0_Col cols on all 48 bytes of c0, c1, c3 (100% of 1-child & 2-child inputs)
+        # and >= 3/4 R0_Col cols on c2 (all 64 bytes still hit >= 3/4 cols + R0_Diag).
+        min_cols_all = min(len({j // 8 for j in range(32) if pos in eqs[j]}) for pos in range(64))
+        min_cols_013 = min(len({j // 8 for j in range(32) if pos in eqs[j]}) for pos in (*range(32), *range(48, 64)))
+        assert min_cols_013 == 4, f"Expected 4/4 cols on c0/c1/c3, got {min_cols_013}"
+        if variant == "mix64star":
+            assert min_cols_all == 4, f"Expected 4/4 cols on all 64 bytes, got {min_cols_all}"
+        else:
+            assert min_cols_all == 3, f"Expected min 3/4 cols on c2 for {variant}, got {min_cols_all}"
         # Zero fixed points on hi2child (0, 0, c2, c3) -> R0_Col = 256/256!
         hi_mask = ((1 << 32) - 1) << 32
         r_hi_col = gf2_rank([sum(1 << i for i in eqs[j]) & hi_mask for j in range(32)]) * 8
@@ -310,7 +396,7 @@ def build_mix64_7r_cnf(ab: int, nw_out: int, max_active_g: int, variant: str = "
 def audit_sat(drat_dir: str | None = None, variant: str = "mix64") -> None:
     if drat_dir:
         os.makedirs(drat_dir, exist_ok=True)
-    shapes = SHAPES_MIX64STAR if variant == "mix64star" else SHAPES
+    shapes = _shapes_for(variant)
     cmd_sfx = f" --variant {variant}" if variant != "mix64" else ""
     for name, ab, nw, _ker, exp_g in shapes:
         t0 = time.time()
@@ -393,10 +479,24 @@ def self_test() -> None:
         x = rng.randbytes(64)
         assert mix64_inverse(mix64_forward(x)) == x
         assert mix64star_inverse(mix64star_forward(x)) == x
+        assert mix64star_712_inverse(mix64star_712_forward(x)) == x
     fp = b"\x00" * 48 + b"\xde\xad\xbe\xef\xca\xfe\xba\xbe" * 2
     assert mix64pp_broken_forward(fp) == fp
     assert mix64star_forward(fp)[:32] != b"\x00" * 32
-    for var, fwd in (("mix64", mix64_forward), ("mix64star", mix64star_forward)):
+    assert mix64star_712_forward(fp)[:32] != b"\x00" * 32
+    # Confirm {4,12} weight-2 pos=1 (1+y^8) kernel vs {7,12} sealing it (min weight 5)
+    probe_pos1 = bytearray(64)
+    probe_pos1[32] = 0x80
+    probe_pos1[40] = 0x80
+    in_412 = mix64star_inverse(bytes(probe_pos1))
+    assert in_412[16:32] == b"\x00" * 16, "Expected {4,12} pos=1 weight-2 kernel"
+    in_712 = mix64star_712_inverse(bytes(probe_pos1))
+    assert in_712[16:32] != b"\x00" * 16, "Expected {7,12} to break {4,12} pos=1 weight-2 kernel"
+    for var, fwd in (
+        ("mix64", mix64_forward),
+        ("mix64star", mix64star_forward),
+        ("mix64star_712", mix64star_712_forward),
+    ):
         eqs = mix64_byte_eqs(var)
         for pos in range(64):
             e = bytearray(64)
@@ -407,7 +507,7 @@ def self_test() -> None:
                 assert out[j] == exp, f"{var} basis mismatch at in={pos}, out={j}"
         audit_ranks(verbose=False, variant=var)
     audit_ker(verbose=False)
-    print("tools/mix64_blake3_auditor.py: ALL SELF-TESTS PASSED (Mix64' + Mix64*: 20,000 bijections, 128/128 basis eqs, 18/18 exact GF(2) ranks, ker(R0_Col) 36/40/60 B census, 4/4 R0_Col cols, hi2child 256/256, Mix64++ fixed-point negative control confirmed)!")
+    print("tools/mix64_blake3_auditor.py: ALL SELF-TESTS PASSED (Mix64' + Mix64* {4,12} + Mix64* {7,12}: 30,000 bijections, 192/192 basis eqs, 27/27 exact GF(2) ranks, {4,12} pos=1 weight-2 kernel sealed by {7,12}, ker(R0_Col) 36/40/60 B census, 4/4 R0_Col cols, hi2child 256/256)!")
 
 
 def main() -> None:
@@ -416,7 +516,7 @@ def main() -> None:
     ap.add_argument("--audit-ranks", action="store_true")
     ap.add_argument("--audit-ker", action="store_true")
     ap.add_argument("--audit-sat", action="store_true")
-    ap.add_argument("--variant", choices=["mix64", "mix64star"], default="mix64")
+    ap.add_argument("--variant", choices=["mix64", "mix64star", "mix64star_712"], default="mix64")
     ap.add_argument("--drat-dir", default=None)
     args = ap.parse_args()
     if args.self_test or not (args.audit_ranks or args.audit_ker or args.audit_sat):

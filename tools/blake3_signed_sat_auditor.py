@@ -229,8 +229,8 @@ def _rotl_b(lane, s):
     return lane[16 - s :] + lane[: 16 - s] if s else list(lane)
 
 
-def encode_mix64star_3state(cnf, nbytes):
-    """Exact 100%-sound byte-plane (nz_lo, b7) -> 32-bit 3-state encoding of Mix64*."""
+def encode_mix64star_3state(cnf, nbytes, s1=4):
+    """Exact 100%-sound byte-plane (nz_lo, b7) -> 32-bit 3-state encoding of Mix64* (s1=4 historical, s1=7 certified {7,12})."""
     in_lo = [cnf.new() if j < nbytes else cnf.F for j in range(64)]
     in_b7 = [cnf.new() if j < nbytes else cnf.F for j in range(64)]
     cnf.add([v for v in in_lo[:nbytes] + in_b7[:nbytes]])
@@ -241,7 +241,7 @@ def encode_mix64star_3state(cnf, nbytes):
         a3 = _mix64star_lane_xor(cnf, [c3, _rotl_b(c0, 8), c1], exact)
         a0 = _mix64star_lane_xor(cnf, [c0, _rotl_b(a2, 6), _rotl_b(a2, 13), _rotl_b(a2, 15),
                                        _rotl_b(a3, 7), _rotl_b(a3, 11), _rotl_b(a3, 15)], exact)
-        a1 = _mix64star_lane_xor(cnf, [c1, _rotl_b(a2, 4), _rotl_b(a2, 12),
+        a1 = _mix64star_lane_xor(cnf, [c1, _rotl_b(a2, s1), _rotl_b(a2, 12),
                                        _rotl_b(a3, 1), _rotl_b(a3, 5), _rotl_b(a3, 10)], exact)
         return a0 + a1 + a2 + a3
 
@@ -258,10 +258,10 @@ def encode_mix64star_3state(cnf, nbytes):
     return m
 
 
-def build_mix64star_signed_cnf(nbytes, n_out_words, hr, k_unsat, exempt_hr=0):
+def build_mix64star_signed_cnf(nbytes, n_out_words, hr, k_unsat, exempt_hr=0, s1=4):
     cnf = sc.CNF()
     z = (cnf.F, cnf.F)
-    m = encode_mix64star_3state(cnf, nbytes)
+    m = encode_mix64star_3state(cnf, nbytes, s1=s1)
     cv_out, cb = _add_b3_block(cnf, [z] * 8, m, hr, out_zero=False, exempt_hr=exempt_hr)
     for i in range(n_out_words):
         cnf.add([-cv_out[i][0]]); cnf.add([-cv_out[i][1]])
@@ -325,7 +325,9 @@ def self_test():
     assert c_p2.nv > 100
     c_m64 = build_mix64star_signed_cnf(32, 4, 8, 15, exempt_hr=2)
     assert c_m64.nv > 500
-    print("[self-test] blake3_signed_sat_auditor.py OK (5-bit exhaustive 3-state ADD==adp^xor + ROTR + vNext/Mix64* byte-plane CNF builders verified)")
+    c_m64_712 = build_mix64star_signed_cnf(32, 4, 8, 15, exempt_hr=2, s1=7)
+    assert c_m64_712.nv > 500
+    print("[self-test] blake3_signed_sat_auditor.py OK (5-bit exhaustive 3-state ADD==adp^xor + ROTR + vNext/Mix64* {4,12} & {7,12} byte-plane CNF builders verified)")
 
 
 def main():
@@ -335,37 +337,41 @@ def main():
     ap.add_argument("--audit-r0free", action="store_true", help="Rung-2 R0-exempt-only bounds (incl. free d_blen/d_flags/d_ctr)")
     ap.add_argument("--audit-r1col-free", action="store_true", help="Rung-2 R0+R1_Col-exempt bounds (POSTMORTEM Rule #3, incl. free meta)")
     ap.add_argument("--audit-vnext", action="store_true", help="Rung-1 r0-charged 2-block, Merkle, & SLINCS Pack bounds")
-    ap.add_argument("--audit-mix64star", action="store_true", help="Exact byte-plane 3-state signed-modular bounds for Mix64* (R0-free, R0+R1_Col-free, & 4r full)")
+    ap.add_argument("--audit-mix64star", action="store_true", help="Exact byte-plane 3-state signed-modular bounds for Mix64* {4,12} (R0-free, R0+R1_Col-free, & 4r full)")
+    ap.add_argument("--audit-mix64star-712", action="store_true", help="Exact byte-plane 3-state signed-modular bounds for certified Mix64* {7,12}")
     sc.add_solver_args(ap, default_tlim=65)
     ap.add_argument("--drat-dir", default=None)
     args = ap.parse_args()
-    if args.self_test or not (args.audit or args.audit_r0free or args.audit_r1col_free or args.audit_vnext or args.audit_mix64star):
+    if args.self_test or not (args.audit or args.audit_r0free or args.audit_r1col_free or args.audit_vnext or args.audit_mix64star or args.audit_mix64star_712):
         self_test()
-    if args.audit_mix64star:
+    for flag, pfx, s1 in ((args.audit_mix64star, "mix64star", 4), (args.audit_mix64star_712, "mix64star_712", 7)):
+        if not flag:
+            continue
         if args.drat_dir:
             os.makedirs(args.drat_dir, exist_ok=True)
-        for name, nb, now, hr, ex, k_unsat in [
-            ("mix64star_1c_n128_3p0r_r0free_le_10",  16, 4, 6, 2, 10),
-            ("mix64star_2c_n128_3p0r_r0free_le_7",   32, 4, 6, 2,  7),
-            ("mix64star_4c_n128_3p0r_r0free_le_4",   64, 4, 6, 2,  4),
-            ("mix64star_1c_n128_3p5r_r0free_le_15",  16, 4, 7, 2, 15),
-            ("mix64star_2c_n128_3p5r_r0free_le_12",  32, 4, 7, 2, 12),
-            ("mix64star_4c_n128_3p5r_r0free_le_9",   64, 4, 7, 2,  9),
-            ("mix64star_1c_n128_4p0r_r0free_le_18",  16, 4, 8, 2, 18),
-            ("mix64star_2c_n128_4p0r_r0free_le_15",  32, 4, 8, 2, 15),
-            ("mix64star_4c_n128_4p0r_r0free_le_14",  64, 4, 8, 2, 14),
-            ("mix64star_1c_n128_3p5r_r1cfree_le_9",  16, 4, 7, 3,  9),
-            ("mix64star_2c_n128_3p5r_r1cfree_le_6",  32, 4, 7, 3,  6),
-            ("mix64star_4c_n128_3p5r_r1cfree_le_3",  64, 4, 7, 3,  3),
-            ("mix64star_1c_n128_4p0r_r1cfree_le_12", 16, 4, 8, 3, 12),
-            ("mix64star_2c_n128_4p0r_r1cfree_le_10", 32, 4, 8, 3, 10),
-            ("mix64star_4c_n128_4p0r_r1cfree_le_7",  64, 4, 8, 3,  7),
-            ("mix64star_1c_n128_4p0r_full_le_29",    16, 4, 8, 0, 29),
-            ("mix64star_2c_n128_4p0r_full_le_21",    32, 4, 8, 0, 21),
-            ("mix64star_3c_n160_4p0r_full_le_19",    60, 5, 8, 0, 19),
-            ("mix64star_4c_n128_4p0r_full_le_19",    64, 4, 8, 0, 19),
+        for suf, nb, now, hr, ex, k_unsat in [
+            ("1c_n128_3p0r_r0free_le_10",  16, 4, 6, 2, 10),
+            ("2c_n128_3p0r_r0free_le_7",   32, 4, 6, 2,  7),
+            ("4c_n128_3p0r_r0free_le_4",   64, 4, 6, 2,  4),
+            ("1c_n128_3p5r_r0free_le_15",  16, 4, 7, 2, 15),
+            ("2c_n128_3p5r_r0free_le_12",  32, 4, 7, 2, 12),
+            ("4c_n128_3p5r_r0free_le_9",   64, 4, 7, 2,  9),
+            ("1c_n128_4p0r_r0free_le_18",  16, 4, 8, 2, 18),
+            ("2c_n128_4p0r_r0free_le_15",  32, 4, 8, 2, 15),
+            ("4c_n128_4p0r_r0free_le_14",  64, 4, 8, 2, 14),
+            ("1c_n128_3p5r_r1cfree_le_9",  16, 4, 7, 3,  9),
+            ("2c_n128_3p5r_r1cfree_le_6",  32, 4, 7, 3,  6),
+            ("4c_n128_3p5r_r1cfree_le_3",  64, 4, 7, 3,  3),
+            ("1c_n128_4p0r_r1cfree_le_12", 16, 4, 8, 3, 12),
+            ("2c_n128_4p0r_r1cfree_le_10", 32, 4, 8, 3, 10),
+            ("4c_n128_4p0r_r1cfree_le_7",  64, 4, 8, 3,  7),
+            ("1c_n128_4p0r_full_le_29",    16, 4, 8, 0, 29),
+            ("2c_n128_4p0r_full_le_21",    32, 4, 8, 0, 21),
+            ("3c_n160_4p0r_full_le_19",    60, 5, 8, 0, 19),
+            ("4c_n128_4p0r_full_le_19",    64, 4, 8, 0, 19),
         ]:
-            cnf = build_mix64star_signed_cnf(nb, now, hr, k_unsat, exempt_hr=ex)
+            name = f"{pfx}_{suf}"
+            cnf = build_mix64star_signed_cnf(nb, now, hr, k_unsat, exempt_hr=ex, s1=s1)
             dp = os.path.join(args.drat_dir, f"{name}.drat") if args.drat_dir else None
             st = sc.solve_and_certify(cnf, name, solver=args.solver, drat_out=dp,
                                       drat_trim=args.drat_trim, quiet=True, tlim=args.tlim)
