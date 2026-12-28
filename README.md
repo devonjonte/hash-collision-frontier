@@ -53,6 +53,7 @@ python3 tools/sha3_w_inf_auditor.py --audit-a4-zwin 9 --max-hw 5 --drat-out /tmp
 | [`POSTMORTEM_BLAKE3_R3.md`](POSTMORTEM_BLAKE3_R3.md) | Trace of Goldzweig's 3-round `BLAKE3` collision, the 5 gaps in our earlier XOR SAT model, and our 4-level evidence taxonomy (`Rung 1`–`4`). |
 | [`GUIDE.md`](GUIDE.md) · [`BLAKE3_R4_WEAKNESS_AUDIT.md`](BLAKE3_R4_WEAKNESS_AUDIT.md) | Per-family cryptanalysis field guide (`BLAKE3`, `SHA-2`, `SHA-3`) and 4-round `BLAKE3` defensive audit. |
 | [`docs/`](docs/) | Specific studies: [`BLAKE3_R3_SHORTER_BARRIER_2026_12_22.md`](docs/BLAKE3_R3_SHORTER_BARRIER_2026_12_22.md), [`R39_SUB80_OPEN_PROBLEM.md`](docs/R39_SUB80_OPEN_PROBLEM.md), [`Q2B_R39_OPEN_PROBLEM.md`](docs/Q2B_R39_OPEN_PROBLEM.md), [`QROM_AND_COLLISION_BOUNDS_SYNTHESIS.md`](docs/QROM_AND_COLLISION_BOUNDS_SYNTHESIS.md). |
+| [`docs/BLAKE3_R3_REFC2_2MIB.md`](docs/BLAKE3_R3_REFC2_2MIB.md) | `REF_c2` `T`-family law, `cv[5]* = rol12(b1*) ^ c1*`, live `v10_5` (`71.746 g`, `2 MiB`) & local `v10_6` `a5_exact.c` (`71.514 g`), `tlim=1800s` `(0,1,0)` `20/36 SAT, 0/36 UNSAT`, and `6`-witness replay ([`verify_blake3_r3_refc2_witnesses.py`](tools/verify_blake3_r3_refc2_witnesses.py), [`dataset`](datasets/blake3_r3_refc2_2mib_witnesses.json)). |
 | [`COMPANION_APPLICATIONS.md`](COMPANION_APPLICATIONS.md) | Separate notes on signature-scheme hash wrappers (`SLINCS` / `BLINCS`) and mode-level properties. |
 
 ## Requirements
